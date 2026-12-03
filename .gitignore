@@ -1,0 +1,14 @@
+# operating system cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# logs and local scratch
+*.log
+scratch/

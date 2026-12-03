@@ -1,0 +1,268 @@
+# lab modules
+
+The experiment layer is split into small, independent pieces. The graph-theory
+bench is the first client; the algorithms and numerical-methods labs can reuse
+the same parts without importing the graph-theory page.
+
+## pieces
+
+| file | role | knows about graphs? |
+| --- | --- | --- |
+| `registry.js` | domain-agnostic property engine. Add, remove, evaluate and subscribe to property definitions. | no |
+| `ui.js` | canvas stage, live property panel, theme-aware palette helpers, class-colour palette, toast bridge. | no |
+| `graph.js` | pure graph model and algorithms: vertices, edges, weights, edge direction, BFS/DFS helpers, components, cycles, Euler, Hamilton, colouring, diameter, a preset catalogue (small structural graphs, bigger ones, and directed networks) with `presets({ tags })` so each experiment picks its own slice. `preset(name, { weighted: true })` gives every undirected edge a stable 1–9 cost. | yes, but no DOM |
+| `graph-properties.js` | the graph property pack consumed by `registry.js`. | yes |
+| `traversal.js` | pure step generators for the MAPV101 graph processes: bfs, dfs, topological, dijkstra, critical path, levels/eccentricity, prim, kruskal, eulerian, hamiltonian, max flow, bipartite. Each step is a full snapshot, so a run can be scrubbed either way. | yes, but no DOM |
+| `graph-editor.js` | reusable canvas editor: select, add, connect, delete, drag, weights, undo, focus witnesses, grid snap, non-interactive mode, and a generic eased overlay layer. | yes, but no page |
+| `graph-preview.js` | non-interactive eye-candy: mounts the editor with input off and autoplays random graphs/focus on a loop. | yes, but no page |
+| `traversal-preview.js` | the same idea for search: autoplays real bfs/dfs/dijkstra runs through the shared overlay mapping. | yes, but no page |
+| `shark-bg.js` | fixed full-viewport ASCII shark ocean (theme-aware, worker/OffscreenCanvas when available) for experiment pages; uses the vendored engine. | no |
+| `vendor/ascii-sharks.js` | vendored AsciiSharks engine used by `shark-bg.js`. | no |
+| `experiments/graph-builder.js` | the toolbox: a full-size graph canvas with floating tools/properties panels. | yes |
+| `experiments/traversal.js` | the traversal toolbox: pick a search, pick a source vertex, then play, step or reset through the run. | yes |
+
+The DOM entry points are `[data-experiment="graph-builder"]` and
+`[data-experiment="traversal"]`. Each toolbox renders the whole workbench inside
+that element, so the experiment pages contain no experiment markup.
+
+## the overlay layer
+
+`graph-editor.js` exposes `setOverlay({ nodes, edges, dim })` — a generic eased
+layer above the graph. Nodes take a `tone` (`current`, `frontier`, `visited`,
+`path`, `target`) and an optional `badge`; edges take a `tone` (`tree`, `path`,
+`candidate`, `skip`) and a `draw` progress. The editor only knows how to fade,
+draw and bloom; the experiment owns the state. The traversal toolbox is the
+first client, and the graph builder is unaffected because it never sets one.
+
+The overlay animates on change and then rests: a role change dips the emphasis
+and the current node blooms once, so an idle stage costs nothing. That keeps a
+locked 16.7 ms frame at QHD instead of paying for a permanent pulse.
+
+## pages vs previews
+
+- **Each experiment lives on its own page** (the "toolbox"), e.g.
+  `labs/graph-builder.html`. The toolbox is the hands-on workspace.
+- **Previews are non-interactive eye candy.** `graph-preview.js` mounts the same
+  editor with `interactive:false` and drives a loop of random graphs and focused
+  properties; `traversal-preview.js` does the same for search, stepping through
+  real runs. Use `<canvas data-graph-preview>` or
+  `<canvas data-traversal-preview>` anywhere you want a living preview (the lab
+  bench boxes). Both pause off-screen and freeze under reduced motion.
+- The editor gained `setGrid(on)` (snap vertices while dragging/adding), an
+  `interactive` option and a `deletable` option; all three are reused by the
+  toolboxes and the preview. The traversal toolbox passes `deletable:false` so a
+  stray Delete key cannot remove a vertex mid-run, and uses `onPick` to make a
+  clicked vertex the source.
+
+## presets belong to experiments
+
+`Lab.graph.PRESET_CATALOG` lists every graph with a label and tags. Experiments
+ask for a slice instead of hard-coding their own list:
+
+```js
+Lab.graph.presets({ tags: ['basic'] })   // the graph builder: structure
+Lab.graph.presets()                      // the traversal toolbox: everything
+```
+
+Tags are `basic`, `big` and `directed`. The builder takes the small structural
+graphs and leaves the large ones and the directed networks to traversal, which is
+often better served by a bigger canvas — a 4 × 4 grid, a fifteen-vertex binary
+tree, a ten-vertex flow network. Labels describe the graph rather than its
+intended difficulty, so a new experiment can pick whatever suits it.
+
+## the traversal toolbox
+
+`labs/traversal.html` mounts `[data-experiment="traversal"]`. It reuses the whole
+shell — same panels, same glass, same shark background, same property legend —
+and swaps the tools for the MAPV101 graph processes, grouped in the panel:
+
+| group | processes |
+| --- | --- |
+| search | breadth first, depth first, topological sort |
+| routes | dijkstra, critical path, levels · eccentricity |
+| trees | prim, kruskal |
+| circuits | eulerian, hamiltonian |
+| flows | max flow (edmonds-karp) |
+| colouring | bipartite, chromatic |
+
+- **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
+- **speed** — slow / normal / fast.
+- **view** — weights, and badges (visit order, tentative distances, colour
+  class, or flow on an edge).
+- **preset** — the traversal-friendly graphs, from small ones up to a 4 × 4
+  grid, a fifteen-vertex binary tree and a ten-vertex flow network. The
+  directed `dag` and `flow`/`network` presets exist for the processes that need
+  direction; the graph builder only offers the small structural graphs.
+
+### route endpoints
+
+A route needs two ends, so the user picks them rather than the program guessing.
+Click a vertex for the **start**, then another for the **end**; the two are
+coloured apart while you choose and go back to normal once the run begins. The
+properties panel shows the pair above the list (`route ● A → ● F`) for as long as
+a route process is selected.
+
+Dijkstra, the critical path, levels and max flow all take the pair. With no end
+chosen they fall back to the furthest vertex (or the last one, for a flow
+network), and the readout always shows what will actually be used.
+
+### colourings
+
+Two processes and three properties group the vertices instead of walking them:
+
+| process / property | classes |
+| --- | --- |
+| bipartite | the two sides |
+| chromatic | one class per colour, `k` of them |
+| components (property) | one class per connected piece |
+
+The classes come from a shared palette (`Lab.ui.classColours`), so the bipartite
+*process* and the bipartite *property* show the same two colours. Pressing play
+or step hands the stage back to the algorithm.
+
+A bipartite conflict is total: every vertex **and** every link turns red, so a
+non-bipartite graph cannot be mistaken for a slow run.
+
+**Weights.** The presets are weighted, so dijkstra, prim, kruskal and the
+critical path have real costs to reason about. Breadth first, depth first,
+topological sort and the two-colouring read the plain adjacency and ignore
+weights entirely. Picking a weighted process turns the weights on for you.
+
+**Direction.** Topological sort, the critical path and max flow need directed
+edges; the `dag` and `flow` presets provide them, and the others answer "needs
+directed edges" rather than guessing. A flow network uses the first vertex as
+the source and the last as the sink.
+
+## experiment page background
+
+Experiment pages use the shared shark background. Add to any experiment page:
+
+```html
+<canvas data-shark-bg aria-hidden="true" class="shark-bg"></canvas>
+...
+<script src="js/lab/vendor/ascii-sharks.js" defer></script>
+<script src="js/lab/shark-bg.js" defer></script>
+```
+
+`shark-bg.js` recolours the ocean from the active theme's CSS variables and
+rebuilds on theme change, so it works in noir / moss / ember / paper. It is a
+fixed, non-interactive backdrop; the toolbox workbench sits on top.
+
+On hosts where it is available, the engine runs in a worker through
+`OffscreenCanvas`, so the ASCII pass never shares the main thread with the graph
+stage. The worker also paints a pre-blurred copy of the ocean into a
+`.shark-glass` canvas inside the keep-out element, which gives the workbench its
+frosted-glass look without a live `backdrop-filter` on the main thread. Where
+workers are unavailable (e.g. `file://`) it falls back to a 1x backing store, a
+steady 24fps paint cap, and a `backdrop-filter` on the stage.
+
+Add `data-shark-keepout=".exp-workbench"` to the canvas to seed the sharks in the
+visible frame gutters around the workbench instead of behind it. The workbench
+page also sets this so the sharks swim in the ocean border. Without a keep-out
+(or on mobile, where the workbench fills the screen) they roam the whole canvas.
+
+## toolbox layout (no stretch)
+
+The graph fills the whole workbench. The tools and properties panels are
+absolute overlays: opening or closing one never resizes or moves the canvas, so
+the graph is completely independent of the panels. The editor locks the drawing
+to a centred square (`view()` in `graph-editor.js`) because vertices live in
+normalised 0..1 space: mapping them onto a non-square box would distort the graph
+whenever the viewport changes shape. A square box keeps the proportions and
+letterboxes the drawing instead.
+
+The workbench is framed by a responsive band of shark ocean
+(`padding: clamp(16px, 5vw, 88px)`), so the background is visible around the
+edges without stealing much from the graph.
+
+Below ~1152px the panels become drawers: they overlay the graph, are mutually
+exclusive (opening one closes the other) and start closed, so the default view is
+just the graph. Rails on the stage edges reopen them. On mobile there is no outer
+frame at all.
+
+At every width the stage is a translucent glass sheet: `color-mix` tints the
+ocean and the worker-painted `.shark-glass` layer supplies the blur, so sharks
+read through the background on desktop and mobile alike. The `file://` fallback
+uses `backdrop-filter` instead.
+
+## adding a property
+
+Append a definition to `graph-properties.js`:
+
+```js
+{
+  id: 'eulerian-circuit',
+  label: 'eulerian circuit',
+  group: 'eulerian',
+  hint: 'a closed walk that uses every edge exactly once',
+  evaluate: function (graph) {
+    return {
+      status: 'pass',        // 'pass' | 'fail' | 'info' | 'na'
+      value: 'yes',
+      detail: 'all degrees even',
+      witness: {             // optional: drawn when the row is focused
+        vertices: ['v1', 'v2'],
+        edges: ['e7'],
+      },
+    };
+  },
+}
+```
+
+Nothing else changes. The panel picks up the row, the pass/fail counters update,
+and focusing the row dims everything outside the witness. `status: 'fail'` draws
+the witness in the danger colour instead of the accent colour.
+
+## reusing the editor in another lab
+
+```html
+<canvas data-algo-canvas></canvas>
+<script src="../js/lab/graph.js" defer></script>
+<script src="../js/lab/ui.js" defer></script>
+<script src="../js/lab/graph-editor.js" defer></script>
+```
+
+```js
+var editor = Lab.graphEditor.mount(canvas, {
+  graph: Lab.graph.preset('starter'),
+  onChange: function (graph, change) { /* graph changed */ },
+  onSelect: function (selection, graph) { /* vertex or edge selected */ },
+});
+```
+
+The editor owns gestures and drawing only. A shortest-path experiment can mount
+it, then run its own algorithm over `editor.graph()` and call
+`editor.setFocus({ vertices, edges, status })` to trace a route. No graph-theory
+code is imported.
+
+## reusing the property engine outside graph theory
+
+`registry.js` and `ui.js` are domain-agnostic. A numerical-methods pack can define
+properties such as `continuous`, `polynomial`, `monotone` or `convergent` and pass
+a different subject to `evaluate`:
+
+```js
+var registry = Lab.registry.create([
+  { id: 'continuous', label: 'continuous', group: 'analysis',
+    evaluate: function (fn) { return { status: 'pass', value: 'yes' }; } },
+]);
+
+var panel = Lab.ui.propertyPanel(root, {
+  onFocus: function (id) { /* highlight the witness in the plot */ },
+});
+panel.update(registry.evaluate(currentFunction), null);
+```
+
+The panel, status dots, counters, focus behaviour and theme handling are shared,
+so a numerical-methods bench looks and behaves like this one.
+
+## conventions
+
+- Keep experiment state out of the model. `graph.js` has no DOM, canvas or page.
+- Keep the registry ignorant of graphs. Domain packs define `evaluate`.
+- Prefer `witness` over custom drawing. The editor already handles dimming and
+  highlight colour.
+- Add new shared styles to `styles/custom.css`; `styles/site.css` is a frozen
+  generated build.
+- SVG assets live under `assets/previews/` and use the neutral `#a3a3a3` /
+  `#d4d4d4` palette so they survive every theme.

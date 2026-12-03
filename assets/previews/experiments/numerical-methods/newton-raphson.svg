@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of Newton-Raphson tangents converging on a root">
+  <g stroke="#a3a3a3" stroke-opacity=".12">
+    <path d="M0 30h320M0 60h320M0 90h320M0 120h320M0 150h320"/>
+    <path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180"/>
+  </g>
+  <path d="M32 126h264" stroke="#a3a3a3" stroke-opacity=".55" stroke-width="1.3"/>
+  <path d="M40 52c54 0 70 74 108 74s56-52 96-52" stroke="#d4d4d4" stroke-width="1.6" stroke-linecap="round"/>
+  <g stroke="#d4d4d4" stroke-width="1.3" stroke-linecap="round">
+    <path d="M236 74 190 126"/>
+    <path d="M190 126 160 82"/>
+    <path d="M160 82 148 126"/>
+  </g>
+  <g fill="#d4d4d4">
+    <circle cx="236" cy="74" r="3.4"/>
+    <circle cx="190" cy="126" r="3.4"/>
+    <circle cx="160" cy="82" r="3.4"/>
+    <circle cx="148" cy="126" r="3.4"/>
+  </g>
+  <g stroke="#a3a3a3" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 3">
+    <path d="M236 74v52M160 82v44M148 126v0"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".8" font-family="ui-monospace, monospace" font-size="7">
+    <text x="232" y="66">x0</text>
+    <text x="186" y="142">x1</text>
+    <text x="156" y="74">x2</text>
+    <text x="144" y="142">x3</text>
+    <text x="32" y="28">f(x)</text>
+  </g>
+</svg>

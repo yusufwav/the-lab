@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of growth curves for linear, n log n and quadratic complexity">
+  <g stroke="#a3a3a3" stroke-opacity=".12">
+    <path d="M0 30h320M0 60h320M0 90h320M0 120h320M0 150h320"/>
+    <path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180"/>
+  </g>
+  <path d="M36 148h264M36 148V28" stroke="#a3a3a3" stroke-opacity=".55" stroke-width="1.3"/>
+  <path d="M36 148 292 118" stroke="#a3a3a3" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M36 148C120 142 200 118 292 84" stroke="#a3a3a3" stroke-opacity=".75" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <path d="M36 148C130 144 210 100 292 32" stroke="#d4d4d4" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#d4d4d4">
+    <circle cx="100" cy="134" r="2.4"/>
+    <circle cx="164" cy="120" r="2.4"/>
+    <circle cx="228" cy="100" r="2.4"/>
+    <circle cx="120" cy="142" r="2.4"/>
+    <circle cx="184" cy="122" r="2.4"/>
+    <circle cx="248" cy="92" r="2.4"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".8" font-family="ui-monospace, monospace" font-size="7">
+    <text x="270" y="116">n</text>
+    <text x="252" y="80">n log n</text>
+    <text x="276" y="30">n^2</text>
+    <text x="30" y="24">steps</text>
+    <text x="286" y="166">n</text>
+  </g>
+</svg>

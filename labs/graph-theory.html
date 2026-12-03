@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" data-theme="noir" data-intro="on" class="LINzvG_variable fORdUq_variable antialiased">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>graph theory lab</title>
+<meta name="description" content="Graph theory experiments in the lab: graph construction, traversal, shortest paths and spanning trees. Planned, documented and built in the open."/>
+<meta property="og:title" content="graph theory lab"/>
+<meta property="og:description" content="Experiments in graphs, networks and traversal. Understand the mathematics. Explore the behaviour. Inspect the implementation."/>
+<meta property="og:type" content="website"/>
+<link rel="icon" href="../icon.svg" sizes="any" type="image/svg+xml"/>
+<link rel="stylesheet" href="../styles/site.css"/>
+<link rel="stylesheet" href="../styles/custom.css"/>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("intro")==="off")document.documentElement.dataset.intro="off"}catch(e){}</script>
+</head>
+<body class="min-h-screen">
+<div hidden=""></div>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:font-mono focus:text-sm focus:text-bg">skip to content</a>
+<canvas aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 h-full w-full"></canvas>
+
+<header id="top" class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md">
+  <nav aria-label="Primary" class="mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4 font-mono text-[13px] sm:px-5">
+    <a class="font-semibold whitespace-nowrap text-fg" href="../index.html">the<span class="text-accent">.lab</span></a>
+    <ul class="flex items-center gap-1.5 text-muted sm:gap-5">
+      <li class="hidden sm:block"><a class="hover:text-fg" href="../index.html#about"><span data-scramble="true">philosophy</span></a></li>
+      <li><a class="hover:text-fg" href="../index.html#labs"><span data-scramble="true">labs</span></a></li>
+      <li><a class="hover:text-fg" href="../index.html#notes"><span data-scramble="true">notes</span></a></li>
+      <li>
+        <button type="button" class="flex h-8 items-center gap-1.5 rounded-md px-1.5 text-muted hover:text-fg" aria-label="Open command menu" title="command menu (⌘K)">
+          <span aria-hidden="true">⌘</span>
+          <span class="hidden text-[11px] lg:inline">K</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="flex size-8 items-center justify-center gap-1.5 rounded-md hover:text-fg sm:size-auto sm:px-1 sm:py-1" aria-label="Colour theme: noir. Switch theme" title="theme: noir (t)">
+          <span aria-hidden="true" class="size-3 rounded-full border border-line bg-accent"></span>
+          <span class="hidden lg:inline">noir</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="mx-auto max-w-5xl px-5">
+
+    <nav aria-label="Breadcrumb" class="pt-8 font-mono text-xs text-faint">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a class="hover:text-fg" href="../index.html">the lab</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a class="hover:text-fg" href="../index.html#labs">labs</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="text-muted" aria-current="page">graph theory</li>
+      </ol>
+    </nav>
+
+    <section class="grid gap-10 py-16 lg:grid-cols-[minmax(0,1fr)_360px] items-center">
+      <div>
+        <p class="font-mono text-sm">
+          <span class="text-faint">~/labs/</span>
+          <span class="text-accent" data-scramble="true">graph-theory</span>
+        </p>
+        <h1 class="mt-4 text-5xl font-semibold tracking-[-0.035em] text-fg sm:text-7xl">graph theory</h1>
+        <p class="mt-4 max-w-[60ch] text-[15.5px] leading-relaxed text-muted">experiments in graphs, networks and traversal. build a graph, follow a search, watch distances settle, and inspect the structure that makes a route possible.</p>
+        <div class="mt-8 flex flex-wrap gap-2.5">
+          <a data-magnetic="true" href="#experiments" class="rounded-md border px-3.5 py-2 font-mono text-[13px] transition-[color,background-color,border-color,transform] duration-200 ease-out border-accent/40 bg-accent/15 text-accent hover:bg-accent/25">view experiments</a>
+          <a data-magnetic="true" href="#bench" class="rounded-md border px-3.5 py-2 font-mono text-[13px] transition-[color,background-color,border-color,transform] duration-200 ease-out border-line text-muted hover:border-faint hover:text-fg">lab bench</a>
+          <a data-magnetic="true" href="../index.html#labs" class="rounded-md border px-3.5 py-2 font-mono text-[13px] transition-[color,background-color,border-color,transform] duration-200 ease-out border-line text-muted hover:border-faint hover:text-fg">all laboratories</a>
+        </div>
+      </div>
+
+      <figure class="relative">
+        <div class="relative aspect-video overflow-hidden rounded-xl border border-line bg-surface/90">
+          <img src="../assets/previews/graph-theory.svg" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-80"/>
+          <span class="absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">illustrative</span>
+          <figcaption class="absolute inset-x-0 bottom-0 border-t border-line bg-bg/80 px-4 py-2 font-mono text-[11px] text-faint backdrop-blur">G = (V, E) <span class="text-faint">·</span> vertices, edges, weights</figcaption>
+        </div>
+        <dl class="mt-4 grid grid-cols-3 gap-3 border-t border-line/60 pt-4 font-mono text-xs">
+          <div>
+            <dt class="text-faint">course</dt>
+            <dd class="mt-1 whitespace-nowrap text-fg">MAPV101</dd>
+          </div>
+          <div>
+            <dt class="text-faint">experiments</dt>
+            <dd class="mt-1 whitespace-nowrap text-fg">02 running</dd>
+          </div>
+          <div>
+            <dt class="text-faint">status</dt>
+            <dd class="mt-1 whitespace-nowrap text-fg">in construction</dd>
+          </div>
+        </dl>
+      </figure>
+    </section>
+
+    <section id="experiments" aria-labelledby="experiments-title" class="py-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="experiments-title" class="font-mono text-lg font-semibold text-fg">
+          <span class="mr-2 text-accent">#</span>
+          <span data-scramble="true">experiments</span>
+        </h2>
+        <span class="font-mono text-xs text-faint">04 experiments · 02 running</span>
+      </div>
+      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">every experiment shares the same shell: a canvas, a small set of controls, the current state, and the code path that produced it. <span class="text-faint">two run today; shortest paths and spanning trees are next.</span></p>
+
+      <ul class="grid gap-4 md:grid-cols-2">
+
+        <li>
+          <article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface/90 transition-colors hover:border-faint">
+            <div class="relative aspect-video overflow-hidden border-b border-line bg-bg">
+              <img src="../assets/previews/experiments/graph-theory/graph-builder.svg" alt="" aria-hidden="true" decoding="async" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"/>
+              <span class="absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">illustrative</span>
+            </div>
+            <div class="flex flex-1 flex-col p-4">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-mono text-base font-semibold text-fg">
+                  <a href="graph-builder.html" data-experiment-link="graph-builder" class="after:absolute after:inset-0 focus-visible:outline-none">graph builder</a>
+                </h3>
+                <span class="font-mono text-[11px] text-faint">01</span>
+              </div>
+              <p class="mt-1 font-mono text-[11.5px] text-faint">structure · vertices &amp; edges</p>
+              <p class="mt-2 text-[13.5px] leading-relaxed text-muted">place vertices, connect them, add weights and read the adjacency matrix as it changes.</p>
+              <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">vertices</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">edges</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">weights</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">adjacency</span>
+              </p>
+              <p class="mt-3 flex items-center justify-between border-t border-line/60 pt-3 font-mono text-[11px] text-faint">
+                <span>experiment · <span class="text-accent">live</span></span>
+                <span class="text-accent group-hover:underline">open →</span>
+              </p>
+            </div>
+          </article>
+        </li>
+
+        <li>
+          <article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface/90 transition-colors hover:border-faint">
+            <div class="relative aspect-video overflow-hidden border-b border-line bg-bg">
+              <img src="../assets/previews/experiments/graph-theory/traversal.svg" alt="" aria-hidden="true" decoding="async" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"/>
+              <span class="absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">illustrative</span>
+            </div>
+            <div class="flex flex-1 flex-col p-4">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-mono text-base font-semibold text-fg">
+                  <a href="traversal.html" data-experiment-link="traversal" class="after:absolute after:inset-0 focus-visible:outline-none">traversal</a>
+                </h3>
+                <span class="font-mono text-[11px] text-faint">02</span>
+              </div>
+              <p class="mt-1 font-mono text-[11.5px] text-faint">search · routes · trees · circuits · flows · colouring</p>
+              <p class="mt-2 text-[13.5px] leading-relaxed text-muted">follow a frontier, settle distances, grow a tree, trace a circuit, push flow or colour the vertices — one step at a time, on any graph.</p>
+              <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">bfs</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">dfs</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">dijkstra</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">+10</span>
+              </p>
+              <p class="mt-3 flex items-center justify-between border-t border-line/60 pt-3 font-mono text-[11px] text-faint">
+                <span>experiment · <span class="text-accent">live</span></span>
+                <span class="text-accent group-hover:underline">open →</span>
+              </p>
+            </div>
+          </article>
+        </li>
+
+        <li>
+          <article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface/90 transition-colors hover:border-faint">
+            <div class="relative aspect-video overflow-hidden border-b border-line bg-bg">
+              <img src="../assets/previews/experiments/graph-theory/shortest-paths.svg" alt="" aria-hidden="true" decoding="async" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"/>
+              <span class="absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">illustrative</span>
+            </div>
+            <div class="flex flex-1 flex-col p-4">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-mono text-base font-semibold text-fg">
+                  <a href="#bench" data-experiment-link="shortest-paths" class="after:absolute after:inset-0 focus-visible:outline-none">shortest paths</a>
+                </h3>
+                <span class="font-mono text-[11px] text-faint">03</span>
+              </div>
+              <p class="mt-1 font-mono text-[11.5px] text-faint">routes · dijkstra</p>
+              <p class="mt-2 text-[13.5px] leading-relaxed text-muted">watch tentative distances fall, the priority queue change, and the final route emerge from the decisions along the way.</p>
+              <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">dijkstra</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">weights</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">distances</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">route</span>
+              </p>
+              <p class="mt-3 flex items-center justify-between border-t border-line/60 pt-3 font-mono text-[11px] text-faint">
+                <span>experiment · planned · next</span>
+                <span class="text-accent group-hover:underline">bench →</span>
+              </p>
+            </div>
+          </article>
+        </li>
+
+        <li>
+          <article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface/90 transition-colors hover:border-faint">
+            <div class="relative aspect-video overflow-hidden border-b border-line bg-bg">
+              <img src="../assets/previews/experiments/graph-theory/spanning-trees.svg" alt="" aria-hidden="true" decoding="async" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"/>
+              <span class="absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">illustrative</span>
+            </div>
+            <div class="flex flex-1 flex-col p-4">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="font-mono text-base font-semibold text-fg">
+                  <a href="#bench" data-experiment-link="spanning-trees" class="after:absolute after:inset-0 focus-visible:outline-none">spanning trees</a>
+                </h3>
+                <span class="font-mono text-[11px] text-faint">04</span>
+              </div>
+              <p class="mt-1 font-mono text-[11.5px] text-faint">structure · prim &amp; kruskal</p>
+              <p class="mt-2 text-[13.5px] leading-relaxed text-muted">grow a tree one edge at a time and see which edges are accepted, which are rejected, and why the result has no cycles.</p>
+              <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">prim</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">kruskal</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">cycles</span>
+                <span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">tree</span>
+              </p>
+              <p class="mt-3 flex items-center justify-between border-t border-line/60 pt-3 font-mono text-[11px] text-faint">
+                <span>experiment · planned</span>
+                <span class="text-accent group-hover:underline">bench →</span>
+              </p>
+            </div>
+          </article>
+        </li>
+
+      </ul>
+    </section>
+
+    <section id="bench" aria-labelledby="bench-title" class="py-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="bench-title" class="font-mono text-lg font-semibold text-fg">
+          <span class="mr-2 text-accent">#</span>
+          <span data-scramble="true">lab bench</span>
+        </h2>
+        <span class="font-mono text-xs text-faint">preview · eye candy</span>
+      </div>
+      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">non-interactive previews of the graph engine, playing themselves on a loop. <span class="text-faint">open an experiment to get the real, hands-on toolbox.</span></p>
+
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="overflow-hidden rounded-xl border border-line bg-surface/90">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-xs text-muted">
+            <span>~/labs/graph-theory/bench/structure</span>
+            <span class="text-faint">auto · for show</span>
+          </div>
+          <div class="preview-stage relative bg-bg">
+            <canvas data-graph-preview aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+            <span class="pointer-events-none absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">preview</span>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-line bg-surface/90">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-xs text-muted">
+            <span>~/labs/graph-theory/bench/traversal</span>
+            <span class="text-faint">auto · for show</span>
+          </div>
+          <div class="preview-stage relative bg-bg">
+            <canvas data-traversal-preview aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+            <span class="pointer-events-none absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">preview</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px] text-faint">
+        <span>these boxes are just previews.</span>
+        <a href="graph-builder.html" class="text-accent hover:underline">open the graph builder toolbox →</a>
+        <a href="traversal.html" class="text-accent hover:underline">open the traversal toolbox →</a>
+      </p>
+    </section>
+
+    <section id="method" aria-labelledby="method-title" class="py-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="method-title" class="font-mono text-lg font-semibold text-fg">
+          <span class="mr-2 text-accent">#</span>
+          <span data-scramble="true">method</span>
+        </h2>
+        <span class="font-mono text-xs text-faint">represent · traverse · inspect</span>
+      </div>
+      <div class="mt-6 grid gap-4 lg:grid-cols-3">
+        <article class="rounded-xl border border-line bg-surface/90 p-4">
+          <p class="font-mono text-xs text-accent">01 · represent</p>
+          <h3 class="mt-2 font-mono text-[15px] font-semibold text-fg">make the structure explicit</h3>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-muted">vertices, edges and weights become a graph you can draw, edit and read as a matrix.</p>
+        </article>
+        <article class="rounded-xl border border-line bg-surface/90 p-4">
+          <p class="font-mono text-xs text-accent">02 · traverse</p>
+          <h3 class="mt-2 font-mono text-[15px] font-semibold text-fg">watch the process, not the answer</h3>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-muted">the frontier, the visited set and the tentative distances change one step at a time.</p>
+        </article>
+        <article class="rounded-xl border border-line bg-surface/90 p-4">
+          <p class="font-mono text-xs text-accent">03 · inspect</p>
+          <h3 class="mt-2 font-mono text-[15px] font-semibold text-fg">connect the code to the picture</h3>
+          <p class="mt-2 text-[13.5px] leading-relaxed text-muted">the current line of the implementation is highlighted alongside the state it produced.</p>
+        </article>
+      </div>
+      <div class="mt-4 overflow-hidden rounded-xl border border-line bg-surface/90 font-mono">
+        <div class="border-b border-line bg-surface-2 px-4 py-2.5 text-xs text-muted">~/labs/graph-theory/model</div>
+        <div class="p-4 text-sm leading-relaxed text-muted">
+          <p><span class="text-accent">G</span> = (V, E)</p>
+          <p class="mt-2 text-faint">V is the set of vertices. E is the set of edges. a weight can turn an edge into a cost, a distance or a capacity.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes" aria-labelledby="notes-title" class="py-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="notes-title" class="font-mono text-lg font-semibold text-fg">
+          <span class="mr-2 text-accent">#</span>
+          <span data-scramble="true">notes</span>
+        </h2>
+        <span class="font-mono text-xs text-faint">archive · soon</span>
+      </div>
+      <p class="mt-3 max-w-[62ch] text-[15px] text-muted">build logs and derivations for this laboratory. the first entries will appear when the experiments do.</p>
+
+      <ul class="mt-6 divide-y divide-line border-y border-line">
+        <li>
+          <div class="grid gap-1 py-5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-6">
+            <span class="pt-0.5 font-mono text-xs text-faint">planned</span>
+            <span>
+              <span class="text-[15px] font-medium text-fg">the graph is the interface</span>
+              <span class="mt-1 block text-sm text-muted">why editing vertices and edges directly is more honest than typing an adjacency list into a form.</span>
+              <span class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">graph theory</span>
+                <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">interaction</span>
+              </span>
+            </span>
+          </div>
+        </li>
+        <li>
+          <div class="grid gap-1 py-5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-6">
+            <span class="pt-0.5 font-mono text-xs text-faint">planned</span>
+            <span>
+              <span class="text-[15px] font-medium text-fg">what a priority queue hides</span>
+              <span class="mt-1 block text-sm text-muted">tentative distances, stale entries and the moment a shortest path stops being a guess.</span>
+              <span class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">shortest paths</span>
+                <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">algorithms</span>
+              </span>
+            </span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+  </div>
+</main>
+
+<footer class="mx-auto mt-24 flex max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-8 font-mono text-xs text-faint">
+  <span class="flex flex-wrap items-center gap-x-1.5">
+    <span>the lab</span>
+    <span aria-hidden="true">·</span>
+    <span>graph theory experiments</span>
+    <span aria-hidden="true">·</span>
+    <span>MAPV101</span>
+  </span>
+  <span class="flex flex-wrap gap-4">
+    <a href="../index.html#labs" class="hover:text-fg">labs</a>
+    <a href="#top" class="hover:text-fg">top ↑</a>
+  </span>
+</footer>
+
+<div id="intro" aria-hidden="true" class="fixed inset-0 z-[200] cursor-pointer bg-black">
+  <canvas class="block h-full w-full"></canvas>
+  <div data-intro-text class="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm text-white sm:text-base">
+    <span data-intro-copy class="text-white/40">the lab</span>
+  </div>
+</div>
+<div aria-live="polite" class="pointer-events-none fixed inset-x-0 top-16 z-[95] flex justify-center px-4"></div>
+
+<script>window.__BASE__="../";</script>
+<script src="../js/site.js" defer></script>
+<script src="../js/lab/registry.js" defer></script>
+<script src="../js/lab/ui.js" defer></script>
+<script src="../js/lab/graph.js" defer></script>
+<script src="../js/lab/traversal.js" defer></script>
+<script src="../js/lab/graph-properties.js" defer></script>
+<script src="../js/lab/graph-editor.js" defer></script>
+<script src="../js/lab/graph-preview.js" defer></script>
+<script src="../js/lab/traversal-preview.js" defer></script>
+</body>
+</html>

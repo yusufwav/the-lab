@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of weighted shortest paths and a distance table">
+  <g stroke="#a3a3a3" stroke-opacity=".18" stroke-width="1.2">
+    <path d="M42 126 104 54 172 88 238 36 276 126 190 150 42 126"/>
+    <path d="M104 54 172 88M172 88 238 36M172 88 190 150M238 36 276 126M104 54 42 126M190 150 276 126"/>
+  </g>
+  <path d="M42 126 104 54 172 88 238 36" stroke="#d4d4d4" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="#d4d4d4">
+    <circle cx="42" cy="126" r="5"/><circle cx="104" cy="54" r="5"/><circle cx="172" cy="88" r="5"/><circle cx="238" cy="36" r="5"/>
+    <circle cx="276" cy="126" r="4" fill-opacity=".4"/><circle cx="190" cy="150" r="4" fill-opacity=".4"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".7" font-family="ui-monospace, monospace" font-size="6">
+    <text x="68" y="88">4</text><text x="136" y="66">3</text><text x="204" y="58">2</text>
+    <text x="208" y="120">7</text><text x="236" y="92">6</text><text x="132" y="124">5</text>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".14">
+    <rect x="206" y="104" width="94" height="56" rx="4"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".75" font-family="ui-monospace, monospace" font-size="6">
+    <text x="210" y="102">distances</text>
+    <text x="212" y="118">a  0</text>
+    <text x="212" y="130">b  4</text>
+    <text x="212" y="142">c  7</text>
+    <text x="212" y="154">d  9</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+# normalise line endings so the repo is identical on every machine
+* text=auto eol=lf
+
+# binary assets must never be touched
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ico binary

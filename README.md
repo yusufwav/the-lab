@@ -1,0 +1,109 @@
+# the lab
+
+Interactive mathematics & computation. A static site — no build step, no
+framework, no dependencies — where the experiments are the interface.
+
+Every experiment is a full-page **toolbox**: the visualisation owns the screen
+and the supporting panels float over it. Close a panel and the graph is still
+exactly where you left it.
+
+## running it
+
+Any static file server will do:
+
+```sh
+python -m http.server 8000
+# then open http://localhost:8000
+```
+
+Opening `index.html` straight off the disk works too. The shark background
+switches to a lighter main-thread loop under `file://`, because workers and
+`OffscreenCanvas` are not available there.
+
+## what is here
+
+```
+index.html              landing page, lab cards
+labs/                   one page per laboratory, plus the toolboxes
+  graph-theory.html       the graph theory laboratory
+  graph-builder.html      toolbox 01 · draw and inspect
+  traversal.html          toolbox 02 · search and replay
+  mechanics.html          laboratory shell (experiment pending)
+  numerical-methods.html  laboratory shell (experiment pending)
+  algorithms.html         laboratory shell (experiment pending)
+js/site.js              site chrome: theme, command menu, intro, scramble
+js/lab/                 the experiment layer (see below)
+styles/site.css         design system and utilities
+styles/custom.css       the lab's own extensions
+assets/previews/        one illustrative SVG per lab and experiment
+fonts/                  Inter and JetBrains Mono (woff2)
+GOAL-FOR-AI-AGENT.md    the design brief this is built against
+```
+
+## the experiment layer
+
+`js/lab/` is split so a new laboratory never has to touch an existing one:
+
+| file | role |
+| --- | --- |
+| `registry.js` | domain-agnostic property engine — evaluate, subscribe, report |
+| `ui.js` | canvas stage, property panel, palette, class-colour palette, toasts |
+| `graph.js` | pure graph model, algorithms, and the preset catalogue |
+| `graph-properties.js` | the 23 graph properties, in 6 groups |
+| `traversal.js` | pure step generators for the 13 graph processes |
+| `graph-editor.js` | canvas editor: gestures, drawing, eased overlay layer |
+| `graph-preview.js` | non-interactive eye candy for the lab bench |
+| `traversal-preview.js` | the same, for search |
+| `shark-bg.js` | the ASCII shark ocean, rendered in a worker |
+| `experiments/*.js` | the two toolboxes, composition only |
+
+Nothing below `experiments/` knows what a page is. Swapping the property pack
+for a numerical-methods one would leave the panel working unchanged.
+
+## the two toolboxes
+
+**graph builder** — place vertices, connect them, add weights, and read the
+live properties: order, size, density, components, cycles, degree sequence,
+Eulerian and Hamiltonian witnesses, chromatic number, and more. 23 properties
+across size, structure, eulerian, hamiltonian, colouring and degree.
+
+**traversal** — thirteen processes, each one a pure function of the graph, so
+the picture is always exactly one step behind the mathematics and can be
+scrubbed in either direction:
+
+- **search** — breadth first, depth first, topological sort
+- **routes** — dijkstra, critical path, levels · eccentricity
+- **trees** — prim, kruskal
+- **circuits** — eulerian, hamiltonian
+- **flows** — max flow (ford-fulkerson / edmonds-karp)
+- **colouring** — bipartite, chromatic
+
+Route processes take their ends from the user: click a start, click an end,
+and the properties panel shows the pair above the list. Colourings group the
+vertices by class; a bipartite conflict turns the whole graph red.
+
+## design notes
+
+- **One workbench, no reflow.** The graph fills the workbench and the panels are
+  absolute overlays, so opening one never resizes or moves the drawing. The
+  editor locks its drawing to a centred square, because vertices live in
+  normalised 0..1 space.
+- **Glass at every width.** A worker paints a pre-blurred copy of the ocean into
+  a layer behind the graph, so the frosted look costs the main thread nothing.
+- **Change-driven motion.** The overlay animates when state changes and then
+  rests, which holds a locked 60fps even at QHD.
+- **Responsive.** Panels become mutually exclusive drawers below 1152px, and
+  mobile has no outer frame at all — just the glass.
+- **Reduced motion** freezes the ocean and collapses every transition.
+- **Four themes** — noir, moss, ember, paper — with the ocean recolouring to
+  match.
+
+## credits
+
+Typefaces are Inter and JetBrains Mono, both under the SIL Open Font License
+1.1. The ASCII shark engine is vendored in `js/lab/vendor/`.
+
+## status
+
+Two of the four laboratories have working toolboxes. Mechanics, numerical
+methods and algorithms are structured and documented but not yet built.

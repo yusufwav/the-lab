@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of a graph editor with draggable nodes and an adjacency matrix">
+  <g stroke="#a3a3a3" stroke-opacity=".16">
+    <path d="M0 30h320M0 60h320M0 90h320M0 120h320M0 150h320"/>
+    <path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180"/>
+  </g>
+  <g stroke="#a3a3a3" stroke-opacity=".55" stroke-width="1.4">
+    <path d="M58 124 112 62 178 92 240 48"/>
+    <path d="M112 62 178 92M178 92 240 48M58 124 112 62"/>
+  </g>
+  <path d="M178 92 246 132" stroke="#d4d4d4" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g fill="#d4d4d4">
+    <circle cx="58" cy="124" r="5"/><circle cx="112" cy="62" r="5"/><circle cx="178" cy="92" r="5"/><circle cx="240" cy="48" r="5"/>
+  </g>
+  <circle cx="246" cy="132" r="5" fill="none" stroke="#d4d4d4" stroke-width="1.5" stroke-dasharray="2 3"/>
+  <g fill="#a3a3a3" fill-opacity=".14">
+    <rect x="206" y="108" width="92" height="52" rx="4"/>
+  </g>
+  <g stroke="#a3a3a3" stroke-opacity=".35">
+    <path d="M206 122h92M206 136h92M206 150h92M224 108v52M242 108v52M260 108v52M278 108v52"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".75" font-family="ui-monospace, monospace" font-size="6">
+    <text x="210" y="106">adjacency</text>
+    <text x="30" y="168">drag to place · click to connect</text>
+  </g>
+</svg>

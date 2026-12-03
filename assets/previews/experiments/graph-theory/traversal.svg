@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of breadth-first traversal with a frontier queue">
+  <g stroke="#a3a3a3" stroke-opacity=".2" stroke-width="1.2">
+    <path d="M62 90 120 48 120 132 184 90 244 44 244 136"/>
+    <path d="M120 48 184 90M120 132 184 90M184 90 244 44M184 90 244 136"/>
+  </g>
+  <g fill="#d4d4d4">
+    <circle cx="62" cy="90" r="6"/>
+    <circle cx="120" cy="48" r="6" fill-opacity=".9"/>
+    <circle cx="120" cy="132" r="6" fill-opacity=".9"/>
+    <circle cx="184" cy="90" r="6" fill-opacity=".6"/>
+    <circle cx="244" cy="44" r="6" fill-opacity=".3"/>
+    <circle cx="244" cy="136" r="6" fill-opacity=".3"/>
+  </g>
+  <g fill="none" stroke="#a3a3a3" stroke-opacity=".55">
+    <circle cx="120" cy="48" r="11"/><circle cx="120" cy="132" r="11"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".16">
+    <rect x="16" y="150" width="288" height="18" rx="3"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".75" font-family="ui-monospace, monospace" font-size="6">
+    <text x="22" y="162">frontier</text>
+    <text x="72" y="162">[ b, c ]</text>
+    <text x="172" y="162">visited</text>
+    <text x="214" y="162">{ a }</text>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".65" font-family="ui-monospace, monospace" font-size="7">
+    <text x="54" y="78">a</text><text x="114" y="38">b</text><text x="114" y="150">c</text>
+    <text x="190" y="84">d</text><text x="250" y="34">e</text><text x="250" y="154">f</text>
+  </g>
+</svg>

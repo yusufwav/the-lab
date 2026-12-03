@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 44" fill="none" role="img" aria-label="Small root-finding trace">
+  <path d="M12 34C70 34 90 12 150 12C210 12 230 34 308 34" stroke="#a3a3a3" stroke-opacity=".6" stroke-width="1.4"/>
+  <path d="M92 38 190 6" stroke="#a3a3a3" stroke-opacity=".45" stroke-dasharray="3 3"/>
+  <circle cx="150" cy="12" r="3" fill="#d4d4d4"/>
+  <text x="8" y="42" fill="#a3a3a3" font-family="ui-monospace, monospace" font-size="6">x₀</text>
+  <text x="144" y="42" fill="#a3a3a3" font-family="ui-monospace, monospace" font-size="6">root</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of a projectile trajectory with velocity and acceleration vectors">
+  <g stroke="#a3a3a3" stroke-opacity=".12">
+    <path d="M0 30h320M0 60h320M0 90h320M0 120h320M0 150h320"/>
+    <path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180"/>
+  </g>
+  <path d="M24 148Q140 10 296 138" stroke="#a3a3a3" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <path d="M24 148Q140 10 296 138" stroke="#d4d4d4" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="110 420">
+    <animate attributeName="stroke-dashoffset" values="530;0" dur="4.5s" repeatCount="indefinite"/>
+  </path>
+  <g>
+    <circle r="10" fill="#d4d4d4" fill-opacity=".12">
+      <animateMotion dur="4.5s" repeatCount="indefinite" path="M24 148 Q140 10 296 138"/>
+    </circle>
+    <circle r="4" fill="#d4d4d4">
+      <animateMotion dur="4.5s" repeatCount="indefinite" path="M24 148 Q140 10 296 138"/>
+    </circle>
+  </g>
+  <g stroke="#a3a3a3" stroke-width="1.2" stroke-linecap="round">
+    <path d="M160 66V38"/>
+    <path d="m157 44 3-6 3 6"/>
+    <path d="M160 66h28"/>
+    <path d="m182 63-6 3 6 3"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".7" font-family="ui-monospace, monospace" font-size="7">
+    <text x="28" y="162">t = 0</text>
+    <text x="248" y="162">t = t₁</text>
+    <text x="168" y="36">v</text>
+    <text x="192" y="62">a</text>
+  </g>
+</svg>
