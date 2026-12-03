@@ -91,25 +91,46 @@
       return { n: n, padL: padL, padR: padR, padT: padT, innerW: innerW, innerH: innerH, slot: slot, barW: barW, baseY: padT + innerH };
     }
 
+    /* the most square factor pair of n (cols >= rows): 25 -> 5x5, 10 -> 5x2 */
+    function factorGrid(n) {
+      var bestC = n, bestR = 1, bestDiff = Infinity;
+      for (var r = 1; r <= Math.sqrt(n); r++) {
+        if (n % r === 0) {
+          var c = n / r, diff = c - r;
+          if (diff < bestDiff) { bestDiff = diff; bestC = c; bestR = r; }
+        }
+      }
+      if (bestR === 1 && n > 1) { var cc = Math.ceil(Math.sqrt(n)); bestC = cc; bestR = Math.ceil(n / cc); }
+      return { cols: Math.max(1, bestC), rows: Math.max(1, bestR) };
+    }
+
     function layoutBox(w, h) {
       var n = target.length;
-      var pad = 18, gap = 6;
+      var pad = 18;
       var availW = Math.max(1, w - pad * 2);
       var availH = Math.max(1, h - pad * 2);
-      var cols = Math.max(1, Math.round(Math.sqrt(n * availW / Math.max(1, availH))));
-      cols = Math.min(cols, Math.max(1, n));
-      var rows = Math.max(1, Math.ceil(n / cols));
-      var cellW = (availW - (cols - 1) * gap) / cols;
-      var cellH = (availH - (rows - 1) * gap) / rows;
-      var box = Math.max(8, Math.min(cellW, cellH));
+
+      /* the tile size it would be if it filled the stage (the old behaviour),
+         then a quarter of that: small tiles, evenly spaced in a square-ish grid */
+      var oldCols = Math.min(Math.max(1, n), Math.max(1, Math.round(Math.sqrt(n * availW / Math.max(1, availH)))));
+      var oldRows = Math.max(1, Math.ceil(n / oldCols));
+      var oldCellW = (availW - (oldCols - 1) * 6) / oldCols;
+      var oldCellH = (availH - (oldRows - 1) * 6) / oldRows;
+      var oldBox = Math.max(8, Math.min(oldCellW, oldCellH));
+      var box = Math.max(6, oldBox / 4);
+      var gap = box / 2;
+
+      var fg = factorGrid(n);
+      var cols = fg.cols, rows = fg.rows;
       var gridW = cols * box + (cols - 1) * gap;
       var gridH = rows * box + (rows - 1) * gap;
       var startX = pad + (availW - gridW) / 2;
       var startY = pad + (availH - gridH) / 2;
+
       var pos = [];
       for (var i = 0; i < n; i++) {
-        var r = Math.floor(i / cols), c = i % cols;
-        pos.push({ x: startX + c * (box + gap), y: startY + r * (box + gap) });
+        var rr = Math.floor(i / cols), cc = i % cols;
+        pos.push({ x: startX + cc * (box + gap), y: startY + rr * (box + gap) });
       }
       return { n: n, cols: cols, rows: rows, box: box, gap: gap, pos: pos, w: w, h: h };
     }
