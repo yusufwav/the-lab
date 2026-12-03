@@ -325,10 +325,10 @@ bench runs `preview-cycle.js`, a non-interactive loop through the algorithms.
 `labs/searching.html` mounts `[data-experiment="searching"]`. It reuses the
 sorting shell — panels, glass, shark background, source window — and swaps the
 subject for a search. Elements are **rounded square tiles** (not bars); drag one
-to reorder them by hand. Pick linear or binary, an input arrangement and a target
+to reorder them by hand. Pick one of six searches, an input arrangement and a target
 (the stepper, or a random one), then play, step or scrub:
 
-- **algorithm** — linear (check each element), binary (halve the sorted range).
+- **algorithm** — linear, binary, jump, interpolation, exponential, ternary.
 - **target** — the value to find; binary sorts a copy first.
 - **input** — random, nearly sorted, sorted, reversed, few unique.
 - **size** — few (10), default (25), more (50), max (75) elements.

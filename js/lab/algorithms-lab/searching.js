@@ -124,6 +124,155 @@
     return steps;
   }
 
+  /* ---------------- jump search ---------------- */
+
+  function jump(input, target) {
+    var a = input.slice().sort(function (x, y) { return x - y; });
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+    var lo = 0, hi = n - 1;
+
+    steps.push(baseStep(a, { note: 'start · sorted, look for ' + target, lo: lo, hi: hi }));
+    if (!n) { steps.push(baseStep(a, { line: 'done', done: true, note: 'empty array' })); return steps; }
+
+    var step = Math.max(1, Math.floor(Math.sqrt(n)));
+    var prev = 0, curr = step;
+    while (curr < n) {
+      comparisons++;
+      if (a[curr] === target) {
+        steps.push(baseStep(a, { line: 'compare', probe: curr, lo: prev, hi: curr, comparisons: comparisons, note: 'check a[' + curr + '] = ' + a[curr] }));
+        steps.push(baseStep(a, { line: 'found', probe: curr, found: curr, lo: prev, hi: curr, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + curr }));
+        return steps;
+      }
+      steps.push(baseStep(a, { line: 'jump', probe: curr, lo: prev, hi: curr, comparisons: comparisons, note: 'a[' + curr + '] = ' + a[curr] + ' < ' + target + ' · jump' }));
+      if (a[curr] > target) break;
+      prev = curr;
+      curr += step;
+    }
+    var end = Math.min(curr, n - 1);
+    for (var i = prev; i <= end; i++) {
+      comparisons++;
+      steps.push(baseStep(a, { line: 'compare', probe: i, lo: prev, hi: end, comparisons: comparisons, note: 'check a[' + i + '] = ' + a[i] }));
+      if (a[i] === target) {
+        steps.push(baseStep(a, { line: 'found', probe: i, found: i, lo: prev, hi: end, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + i }));
+        return steps;
+      }
+      if (a[i] > target) break;
+    }
+    steps.push(baseStep(a, { line: 'done', lo: prev, hi: end, comparisons: comparisons, done: true, found: null, note: target + ' is not in the array' }));
+    return steps;
+  }
+
+  /* ---------------- interpolation search ---------------- */
+
+  function interpolation(input, target) {
+    var a = input.slice().sort(function (x, y) { return x - y; });
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+    var lo = 0, hi = n - 1;
+
+    steps.push(baseStep(a, { note: 'start · sorted, look for ' + target, lo: lo, hi: hi }));
+    while (lo <= hi && a[lo] <= target && target <= a[hi]) {
+      comparisons++;
+      steps.push(baseStep(a, { line: 'loop', probe: lo, lo: lo, hi: hi, comparisons: comparisons, note: 'range [' + lo + '..' + hi + ']' }));
+      if (a[lo] === a[hi]) {
+        if (a[lo] === target) {
+          steps.push(baseStep(a, { line: 'found', probe: lo, found: lo, lo: lo, hi: hi, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + lo }));
+          return steps;
+        }
+        break;
+      }
+      var pos = lo + Math.floor((hi - lo) * (target - a[lo]) / (a[hi] - a[lo]));
+      comparisons++;
+      steps.push(baseStep(a, { line: 'estimate', probe: pos, lo: lo, hi: hi, comparisons: comparisons, note: 'estimate index ' + pos }));
+      comparisons++;
+      steps.push(baseStep(a, { line: 'compare', probe: pos, lo: lo, hi: hi, comparisons: comparisons, note: 'check a[' + pos + '] = ' + a[pos] }));
+      if (a[pos] === target) {
+        steps.push(baseStep(a, { line: 'found', probe: pos, found: pos, lo: lo, hi: hi, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + pos }));
+        return steps;
+      }
+      if (a[pos] < target) lo = pos + 1; else hi = pos - 1;
+      steps.push(baseStep(a, { line: 'narrow', probe: pos, lo: lo, hi: hi, comparisons: comparisons, note: 'narrow to [' + lo + '..' + hi + ']' }));
+    }
+    steps.push(baseStep(a, { line: 'done', lo: lo, hi: hi, comparisons: comparisons, done: true, found: null, note: target + ' is not in the array' }));
+    return steps;
+  }
+
+  /* ---------------- exponential search ---------------- */
+
+  function exponential(input, target) {
+    var a = input.slice().sort(function (x, y) { return x - y; });
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+
+    steps.push(baseStep(a, { note: 'start · sorted, look for ' + target }));
+    if (!n) { steps.push(baseStep(a, { line: 'done', done: true, note: 'empty array' })); return steps; }
+
+    var bound = 1;
+    while (bound < n) {
+      comparisons++;
+      steps.push(baseStep(a, { line: 'bound', probe: bound, lo: 0, hi: Math.min(bound, n - 1), comparisons: comparisons, note: 'a[' + bound + '] = ' + a[bound] + (a[bound] < target ? ' < ' + target : ' ≥ ' + target) }));
+      if (a[bound] >= target) break;
+      bound *= 2;
+    }
+    var lo = Math.floor(bound / 2), hi = Math.min(bound, n - 1);
+    steps.push(baseStep(a, { line: 'binary', lo: lo, hi: hi, comparisons: comparisons, note: 'binary search [' + lo + '..' + hi + ']' }));
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      comparisons++;
+      steps.push(baseStep(a, { line: 'compare', probe: mid, lo: lo, hi: hi, comparisons: comparisons, note: 'check a[' + mid + '] = ' + a[mid] }));
+      if (a[mid] === target) {
+        steps.push(baseStep(a, { line: 'found', probe: mid, found: mid, lo: lo, hi: hi, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + mid }));
+        return steps;
+      }
+      if (a[mid] < target) lo = mid + 1; else hi = mid - 1;
+      steps.push(baseStep(a, { line: 'narrow', probe: mid, lo: lo, hi: hi, comparisons: comparisons, note: 'narrow to [' + lo + '..' + hi + ']' }));
+    }
+    steps.push(baseStep(a, { line: 'done', lo: lo, hi: hi, comparisons: comparisons, done: true, found: null, note: target + ' is not in the array' }));
+    return steps;
+  }
+
+  /* ---------------- ternary search ---------------- */
+
+  function ternary(input, target) {
+    var a = input.slice().sort(function (x, y) { return x - y; });
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+    var lo = 0, hi = n - 1;
+
+    steps.push(baseStep(a, { note: 'start · sorted, look for ' + target, lo: lo, hi: hi }));
+    while (lo <= hi) {
+      var third = Math.floor((hi - lo) / 3);
+      var m1 = lo + third, m2 = hi - third;
+      comparisons++;
+      steps.push(baseStep(a, { line: 'mid', probe: m1, lo: lo, hi: hi, comparisons: comparisons, note: 'm1 = ' + m1 }));
+      comparisons++;
+      steps.push(baseStep(a, { line: 'mid', probe: m2, lo: lo, hi: hi, comparisons: comparisons, note: 'm2 = ' + m2 }));
+      comparisons++;
+      steps.push(baseStep(a, { line: 'compare', probe: m1, lo: lo, hi: hi, comparisons: comparisons, note: 'check a[' + m1 + '] = ' + a[m1] }));
+      if (a[m1] === target) {
+        steps.push(baseStep(a, { line: 'found', probe: m1, found: m1, lo: lo, hi: hi, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + m1 }));
+        return steps;
+      }
+      comparisons++;
+      steps.push(baseStep(a, { line: 'compare', probe: m2, lo: lo, hi: hi, comparisons: comparisons, note: 'check a[' + m2 + '] = ' + a[m2] }));
+      if (a[m2] === target) {
+        steps.push(baseStep(a, { line: 'found', probe: m2, found: m2, lo: lo, hi: hi, comparisons: comparisons, done: true, note: 'found ' + target + ' at ' + m2 }));
+        return steps;
+      }
+      if (target < a[m1]) hi = m1 - 1;
+      else if (target > a[m2]) lo = m2 + 1;
+      else { lo = m1 + 1; hi = m2 - 1; }
+      steps.push(baseStep(a, { line: 'narrow', lo: lo, hi: hi, comparisons: comparisons, note: 'narrow to [' + lo + '..' + hi + ']' }));
+    }
+    steps.push(baseStep(a, { line: 'done', lo: lo, hi: hi, comparisons: comparisons, done: true, found: null, note: target + ' is not in the array' }));
+    return steps;
+  }
+
   /* ---------------- target selection ---------------- */
 
   function makeTarget(array, mode) {
@@ -177,9 +326,29 @@
       hint: 'halve the sorted range, discarding the side that cannot hold the target',
       run: binary,
     },
+    jump: {
+      id: 'jump', label: 'jump search', short: 'jump', group: 'search',
+      hint: 'hop in sqrt(n) strides, then scan the block that must hold the target',
+      run: jump,
+    },
+    interpolation: {
+      id: 'interpolation', label: 'interpolation search', short: 'interp', group: 'search',
+      hint: 'estimate the position from the values, assuming an even spread',
+      run: interpolation,
+    },
+    exponential: {
+      id: 'exponential', label: 'exponential search', short: 'expo', group: 'search',
+      hint: 'double a bound to bracket the target, then binary search the range',
+      run: exponential,
+    },
+    ternary: {
+      id: 'ternary', label: 'ternary search', short: 'ternary', group: 'search',
+      hint: 'split the range into thirds with two midpoints each step',
+      run: ternary,
+    },
   };
 
-  var ORDER = ['linear', 'binary'];
+  var ORDER = ['linear', 'binary', 'jump', 'interpolation', 'exponential', 'ternary'];
 
   Lab.searching = {
     ALGORITHMS: ALGORITHMS,
