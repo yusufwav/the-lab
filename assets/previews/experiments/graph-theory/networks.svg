@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of a flow network with a highlighted augmenting path and a minimum cut">
+  <g stroke="#a3a3a3" stroke-opacity=".18" stroke-width="1.2">
+    <path d="M40 90 120 44M40 90 120 136M120 44 210 70M120 44 210 118M120 136 210 70M120 136 210 118M210 70 286 90M210 118 286 90"/>
+  </g>
+  <path d="M40 90 120 44 210 70 286 90" stroke="#d4d4d4" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M120 136 210 118 286 90" stroke="#d4d4d4" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#d4d4d4">
+    <circle cx="40" cy="90" r="5"/><circle cx="120" cy="44" r="5"/><circle cx="120" cy="136" r="5"/>
+    <circle cx="210" cy="70" r="5"/><circle cx="210" cy="118" r="5"/><circle cx="286" cy="90" r="5"/>
+  </g>
+  <path d="M168 30 168 150" stroke="#e0892c" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <g fill="#a3a3a3" fill-opacity=".8" font-family="ui-monospace, monospace" font-size="6">
+    <text x="74" y="58">4</text><text x="74" y="128">3</text>
+    <text x="158" y="52">2</text><text x="158" y="96">5</text>
+    <text x="150" y="140">1</text><text x="244" y="78">4</text>
+    <text x="244" y="112">2</text>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".14">
+    <rect x="12" y="12" width="128" height="30" rx="4"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".85" font-family="ui-monospace, monospace" font-size="6">
+    <text x="18" y="24">max flow = min cut</text>
+    <text x="18" y="35" fill="#d4d4d4">edmonds–karp · 7</text>
+  </g>
+</svg>
