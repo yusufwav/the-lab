@@ -1,14 +1,12 @@
 /*
- * Lab data-structures source listings — one per operation per language.
+ * Lab data-structures source listings — per operation per language.
  *
- *   Lab.dataStructuresCode.LANGUAGES        -> [{ id, label }]
- *   Lab.dataStructuresCode.get(op, lang)    -> [ listing, ... ]
+ *   Lab.dataStructuresCode.get(op, lang) -> [ listing, ... ]
  *
- * Each listing is an array of { id, text }. Most operations have a single
- * listing; indexLookup has two (build the index, then search it) so the toolbox
- * can show two source windows. Only the relevant function is shown per
- * operation, and each logical id the engine emits appears on exactly one line,
- * so a step highlights a single line.
+ * add and remove each have two listings (the array-list function and the
+ * index-list function) so the toolbox can show one window on the left and one
+ * on the right. The others have a single listing. Each logical id the engine
+ * emits appears on exactly one line.
  */
 (function () {
   'use strict';
@@ -27,92 +25,94 @@
   function L(id, text) { return { id: id, text: text }; }
 
   var CODE = {
-    append: {
-      csharp: [L('grow', 'void Append(List<int> a, int v) {'), L('set', '  a.Add(v);'), L('done', '}')],
-      rust: [L('grow', 'fn append(a: &mut Vec<i32>, v: i32) {'), L('set', '  a.push(v);'), L('done', '}')],
-      js: [L('grow', 'function append(a, v) {'), L('set', '  a.push(v);'), L('done', '}')],
-      python: [L('grow', 'def append(a, v):'), L('set', '  a.append(v)'), L('done', '  # appended')],
-      matlab: [L('grow', 'function a = append(a, v)'), L('set', '  a(end+1) = v;'), L('done', 'end')],
-      r: [L('grow', 'append <- function(a, v) {'), L('set', '  c(a, v)'), L('done', '}')],
-    },
-    insertAt: {
-      csharp: [L(null, 'void InsertAt(int[] a, int i, int v) {'), L('shift', '  for (int k = a.Length-1; k >= i; k--) a[k] = a[k-1];'), L('place', '  a[i] = v;'), L('done', '}')],
-      rust: [L(null, 'fn insert_at(a: &mut Vec<i32>, i: usize, v: i32) {'), L('shift', '  a.insert(i, v);'), L('place', '  // a[i] == v'), L('done', '}')],
-      js: [L(null, 'function insertAt(a, i, v) {'), L('shift', '  for (let k = a.length-1; k >= i; k--) a[k] = a[k-1];'), L('place', '  a[i] = v;'), L('done', '}')],
-      python: [L(null, 'def insert_at(a, i, v):'), L('shift', '  a.insert(i, v)'), L('place', '  # a[i] == v'), L('done', '  # inserted')],
-      matlab: [L(null, 'function a = insertAt(a, i, v)'), L('shift', '  a = [a(1:i-1), v, a(i:end)];'), L('place', '  % a(i) == v'), L('done', 'end')],
-      r: [L(null, 'insertAt <- function(a, i, v) {'), L('shift', '  append(a, v, i)'), L('place', '  # a[i] == v'), L('done', '}')],
-    },
-    remove: {
-      csharp: [L(null, 'void RemoveAt(List<int> a, int i) {'), L('shift', '  a.RemoveAt(i);'), L('done', '}')],
-      rust: [L(null, 'fn remove_at(a: &mut Vec<i32>, i: usize) {'), L('shift', '  a.remove(i);'), L('done', '}')],
-      js: [L(null, 'function removeAt(a, i) {'), L('shift', '  a.splice(i, 1);'), L('done', '}')],
-      python: [L(null, 'def remove_at(a, i):'), L('shift', '  a.pop(i)'), L('done', '  # removed')],
-      matlab: [L(null, 'function a = removeAt(a, i)'), L('shift', '  a(i) = [];'), L('done', 'end')],
-      r: [L(null, 'removeAt <- function(a, i) {'), L('shift', '  a[-i]'), L('done', '}')],
-    },
-    stackPush: {
-      csharp: [L(null, 'void Push(Stack<int> s, int v) {'), L('push', '  s.Push(v);'), L('done', '}')],
-      rust: [L(null, 'fn push(s: &mut Vec<i32>, v: i32) {'), L('push', '  s.push(v);'), L('done', '}')],
-      js: [L(null, 'function push(s, v) {'), L('push', '  s.push(v);'), L('done', '}')],
-      python: [L(null, 'def push(s, v):'), L('push', '  s.append(v)'), L('done', '  # pushed')],
-      matlab: [L(null, 'function s = push(s, v)'), L('push', '  s(end+1) = v;'), L('done', 'end')],
-      r: [L(null, 'push <- function(s, v) {'), L('push', '  c(s, v)'), L('done', '}')],
-    },
-    stackPop: {
-      csharp: [L(null, 'int Pop(Stack<int> s) {'), L('pop', '  return s.Pop();'), L('done', '}')],
-      rust: [L(null, 'fn pop(s: &mut Vec<i32>) -> Option<i32> {'), L('pop', '  s.pop()'), L('done', '}')],
-      js: [L(null, 'function pop(s) {'), L('pop', '  return s.pop();'), L('done', '}')],
-      python: [L(null, 'def pop(s):'), L('pop', '  return s.pop()'), L('done', '  # popped')],
-      matlab: [L(null, 'function v = pop(s)'), L('pop', '  v = s(end); s(end) = [];'), L('done', 'end')],
-      r: [L(null, 'pop <- function(s) {'), L('pop', '  v <- s[length(s)]; s[-length(s)]'), L('done', '}')],
-    },
-    queueEnqueue: {
-      csharp: [L(null, 'void Enqueue(Queue<int> q, int v) {'), L('enqueue', '  q.Enqueue(v);'), L('done', '}')],
-      rust: [L(null, 'fn enqueue(q: &mut VecDeque<i32>, v: i32) {'), L('enqueue', '  q.push_back(v);'), L('done', '}')],
-      js: [L(null, 'function enqueue(q, v) {'), L('enqueue', '  q.push(v);'), L('done', '}')],
-      python: [L(null, 'def enqueue(q, v):'), L('enqueue', '  q.append(v)'), L('done', '  # enqueued')],
-      matlab: [L(null, 'function q = enqueue(q, v)'), L('enqueue', '  q(end+1) = v;'), L('done', 'end')],
-      r: [L(null, 'enqueue <- function(q, v) {'), L('enqueue', '  c(q, v)'), L('done', '}')],
-    },
-    queueDequeue: {
-      csharp: [L(null, 'int Dequeue(Queue<int> q) {'), L('dequeue', '  return q.Dequeue();'), L('done', '}')],
-      rust: [L(null, 'fn dequeue(q: &mut VecDeque<i32>) -> Option<i32> {'), L('dequeue', '  q.pop_front()'), L('done', '}')],
-      js: [L(null, 'function dequeue(q) {'), L('dequeue', '  return q.shift();'), L('done', '}')],
-      python: [L(null, 'def dequeue(q):'), L('dequeue', '  return q.pop(0)'), L('done', '  # dequeued')],
-      matlab: [L(null, 'function v = dequeue(q)'), L('dequeue', '  v = q(1); q(1) = [];'), L('done', 'end')],
-      r: [L(null, 'dequeue <- function(q) {'), L('dequeue', '  v <- q[1]; q[-1]'), L('done', '}')],
-    },
-    indexLookup: {
+    add: {
       csharp: [
-        [L(null, 'int[] BuildIndex(int[] a) {'), L(null, '  var idx = Enumerable.Range(0, a.Length).ToArray();'), L('build', '  Array.Sort(idx, (x, y) => a[x].CompareTo(a[y]));'), L('done', '  return idx;'), L(null, '}')],
-        [L(null, 'int IndexSearch(int[] a, int[] idx, int t) {'), L(null, '  int lo = 0, hi = idx.Length-1;'), L(null, '  while (lo <= hi) {'), L(null, '    int mid = (lo+hi)/2;'), L('compare', '    if (a[idx[mid]] == t)'), L('found', '      return idx[mid];'), L('narrow', '    if (a[idx[mid]] < t) lo = mid+1; else hi = mid-1;'), L('done', '  return -1;'), L(null, '}')],
+        [L(null, 'void Add(List<int> a, int v) {'), L('append', '  a.Add(v);'), L('done', '}')],
+        [L(null, 'int IndexInsert(int[] a, int[] idx, int v) {'), L(null, '  int lo = 0, hi = idx.Length-1, pos = idx.Length;'), L('search', '  while (lo <= hi) { int mid=(lo+hi)/2; if (a[idx[mid]] < v) lo=mid+1; else { pos=mid; hi=mid-1; } }'), L('shift', '  for (int k = idx.Length; k > pos; k--) idx[k] = idx[k-1];'), L('insert', '  idx[pos] = a.Length-1;'), L('done', '  return pos;'), L(null, '}')],
       ],
       rust: [
-        [L(null, 'fn build_index(a: &[i32]) -> Vec<usize> {'), L(null, '  let mut idx: Vec<usize> = (0..a.len()).collect();'), L('build', '  idx.sort_by_key(|&i| a[i]);'), L('done', '  idx'), L(null, '}')],
-        [L(null, 'fn index_search(a: &[i32], idx: &[usize], t: i32) -> Option<usize> {'), L(null, '  let (mut lo, mut hi) = (0isize, idx.len() as isize-1);'), L(null, '  while lo <= hi {'), L(null, '    let mid = ((lo+hi)/2) as usize;'), L('compare', '    if a[idx[mid]] == t {'), L('found', '      return Some(idx[mid]);'), L('narrow', '    if a[idx[mid]] < t { lo = mid as isize+1; } else { hi = mid as isize-1; }'), L('done', '  None'), L(null, '}')],
+        [L(null, 'fn add(a: &mut Vec<i32>, v: i32) {'), L('append', '  a.push(v);'), L('done', '}')],
+        [L(null, 'fn index_insert(a: &[i32], idx: &mut Vec<usize>, v: i32) {'), L(null, '  let (mut lo, mut hi, mut pos) = (0isize, idx.len() as isize-1, idx.len());'), L('search', '  while lo <= hi { let mid=((lo+hi)/2) as usize; if a[idx[mid]] < v { lo=mid as isize+1; } else { pos=mid; hi=mid as isize-1; } }'), L('shift', '  idx.insert(pos, a.len()-1);'), L('insert', '  // idx[pos] == a.len()-1'), L('done', '}')],
       ],
       js: [
-        [L(null, 'function buildIndex(a) {'), L(null, '  const idx = a.map((_, i) => i);'), L('build', '  idx.sort((x, y) => a[x] - a[y]);'), L('done', '  return idx;'), L(null, '}')],
-        [L(null, 'function indexSearch(a, idx, t) {'), L(null, '  let lo = 0, hi = idx.length-1;'), L(null, '  while (lo <= hi) {'), L(null, '    const mid = (lo+hi)>>1;'), L('compare', '    if (a[idx[mid]] === t)'), L('found', '      return idx[mid];'), L('narrow', '    a[idx[mid]] < t ? (lo = mid+1) : (hi = mid-1);'), L('done', '  return -1;'), L(null, '}')],
+        [L(null, 'function add(a, v) {'), L('append', '  a.push(v);'), L('done', '}')],
+        [L(null, 'function indexInsert(a, idx, v) {'), L(null, '  let lo = 0, hi = idx.length-1, pos = idx.length;'), L('search', '  while (lo <= hi) { const mid=(lo+hi)>>1; a[idx[mid]] < v ? (lo=mid+1) : (pos=mid, hi=mid-1); }'), L('shift', '  idx.splice(pos, 0, a.length-1);'), L('insert', '  // idx[pos] == a.length-1'), L('done', '  return pos;'), L(null, '}')],
       ],
       python: [
-        [L(null, 'def build_index(a):'), L(null, '  idx = list(range(len(a)))'), L('build', '  idx.sort(key=lambda i: a[i])'), L('done', '  return idx')],
-        [L(null, 'def index_search(a, idx, t):'), L(null, '  lo, hi = 0, len(idx)-1'), L(null, '  while lo <= hi:'), L(null, '    mid = (lo+hi)//2'), L('compare', '    if a[idx[mid]] == t:'), L('found', '      return idx[mid]'), L('narrow', '    if a[idx[mid]] < t: lo = mid+1'), L(null, '    else: hi = mid-1'), L('done', '  return -1')],
+        [L(null, 'def add(a, v):'), L('append', '  a.append(v)'), L('done', '  # appended')],
+        [L(null, 'def index_insert(a, idx, v):'), L(null, '  lo, hi, pos = 0, len(idx)-1, len(idx)'), L('search', '  while lo <= hi:'), L(null, '    mid = (lo+hi)//2'), L(null, '    if a[idx[mid]] < v: lo = mid+1'), L(null, '    else: pos, hi = mid, mid-1'), L('shift', '  idx.insert(pos, len(a)-1)'), L('insert', '  # idx[pos] == len(a)-1'), L('done', '  return pos')],
       ],
       matlab: [
-        [L(null, 'function idx = buildIndex(a)'), L('build', '  [~, idx] = sort(a);'), L('done', 'end')],
-        [L(null, 'function i = indexSearch(a, idx, t)'), L(null, '  lo = 1; hi = numel(idx);'), L(null, '  while lo <= hi'), L(null, '    mid = floor((lo+hi)/2);'), L('compare', '    if a(idx(mid)) == t'), L('found', '      i = idx(mid); return;'), L('narrow', '    elseif a(idx(mid)) < t, lo = mid+1;'), L(null, '    else, hi = mid-1; end'), L('done', '  i = -1;')],
+        [L(null, 'function a = add(a, v)'), L('append', '  a(end+1) = v;'), L('done', 'end')],
+        [L(null, 'function idx = indexInsert(a, idx, v)'), L(null, '  lo = 1; hi = numel(idx); pos = numel(idx)+1;'), L('search', '  while lo <= hi, mid = floor((lo+hi)/2); if a(idx(mid)) < v, lo = mid+1; else, pos = mid; hi = mid-1; end, end'), L('shift', '  idx = [idx(1:pos-1), numel(a), idx(pos:end)];'), L('insert', '  % idx(pos) == numel(a)'), L('done', 'end')],
       ],
       r: [
-        [L(null, 'buildIndex <- function(a) {'), L('build', '  order(a)'), L('done', '}')],
-        [L(null, 'indexSearch <- function(a, idx, t) {'), L(null, '  lo <- 1; hi <- length(idx)'), L(null, '  while (lo <= hi) {'), L(null, '    mid <- (lo+hi) %/% 2'), L('compare', '    if (a[idx[mid]] == t)'), L('found', '      return(idx[mid])'), L('narrow', '    if (a[idx[mid]] < t) lo <- mid+1 else hi <- mid-1'), L('done', '  -1'), L(null, '}')],
+        [L(null, 'add <- function(a, v) {'), L('append', '  c(a, v)'), L('done', '}')],
+        [L(null, 'indexInsert <- function(a, idx, v) {'), L(null, '  lo <- 1; hi <- length(idx); pos <- length(idx)+1'), L('search', '  while (lo <= hi) { mid <- (lo+hi) %/% 2; if (a[idx[mid]] < v) lo <- mid+1 else { pos <- mid; hi <- mid-1 } }'), L('shift', '  append(idx, length(a), pos)'), L('insert', '  # idx[pos] == length(a)'), L('done', '  pos'), L(null, '}')],
       ],
+    },
+    remove: {
+      csharp: [
+        [L(null, 'void RemoveAt(List<int> a, int i) {'), L('unlink', '  a.RemoveAt(i);'), L('done', '}')],
+        [L(null, 'void IndexRemove(int[] idx, int i) {'), L('find', '  int p = Array.IndexOf(idx, i);'), L('unlinkidx', '  for (int k = p; k < idx.Length-1; k++) idx[k] = idx[k+1];'), L('done', '}')],
+      ],
+      rust: [
+        [L(null, 'fn remove_at(a: &mut Vec<i32>, i: usize) {'), L('unlink', '  a.remove(i);'), L('done', '}')],
+        [L(null, 'fn index_remove(idx: &mut Vec<usize>, i: usize) {'), L('find', '  let p = idx.iter().position(|&x| x == i).unwrap();'), L('unlinkidx', '  idx.remove(p);'), L('done', '}')],
+      ],
+      js: [
+        [L(null, 'function removeAt(a, i) {'), L('unlink', '  a.splice(i, 1);'), L('done', '}')],
+        [L(null, 'function indexRemove(idx, i) {'), L('find', '  const p = idx.indexOf(i);'), L('unlinkidx', '  idx.splice(p, 1);'), L('done', '}')],
+      ],
+      python: [
+        [L(null, 'def remove_at(a, i):'), L('unlink', '  a.pop(i)'), L('done', '  # removed')],
+        [L(null, 'def index_remove(idx, i):'), L('find', '  p = idx.index(i)'), L('unlinkidx', '  idx.pop(p)'), L('done', '  # removed')],
+      ],
+      matlab: [
+        [L(null, 'function a = removeAt(a, i)'), L('unlink', '  a(i) = [];'), L('done', 'end')],
+        [L(null, 'function idx = indexRemove(idx, i)'), L('find', '  p = find(idx == i, 1);'), L('unlinkidx', '  idx(p) = [];'), L('done', 'end')],
+      ],
+      r: [
+        [L(null, 'removeAt <- function(a, i) {'), L('unlink', '  a[-i]'), L('done', '}')],
+        [L(null, 'indexRemove <- function(idx, i) {'), L('find', '  p <- which(idx == i)'), L('unlinkidx', '  idx[-p]'), L('done', '}')],
+      ],
+    },
+    find: {
+      csharp: [[L(null, 'int IndexSearch(int[] a, int[] idx, int t) {'), L(null, '  int lo = 0, hi = idx.Length-1;'), L(null, '  while (lo <= hi) {'), L(null, '    int mid = (lo+hi)/2;'), L('compare', '    if (a[idx[mid]] == t)'), L('found', '      return idx[mid];'), L('narrow', '    if (a[idx[mid]] < t) lo = mid+1; else hi = mid-1;'), L('done', '  return -1;'), L(null, '}')]],
+      rust: [[L(null, 'fn index_search(a: &[i32], idx: &[usize], t: i32) -> Option<usize> {'), L(null, '  let (mut lo, mut hi) = (0isize, idx.len() as isize-1);'), L(null, '  while lo <= hi {'), L(null, '    let mid = ((lo+hi)/2) as usize;'), L('compare', '    if a[idx[mid]] == t {'), L('found', '      return Some(idx[mid]);'), L('narrow', '    if a[idx[mid]] < t { lo = mid as isize+1; } else { hi = mid as isize-1; }'), L('done', '  None'), L(null, '}')]],
+      js: [[L(null, 'function indexSearch(a, idx, t) {'), L(null, '  let lo = 0, hi = idx.length-1;'), L(null, '  while (lo <= hi) {'), L(null, '    const mid = (lo+hi)>>1;'), L('compare', '    if (a[idx[mid]] === t)'), L('found', '      return idx[mid];'), L('narrow', '    a[idx[mid]] < t ? (lo = mid+1) : (hi = mid-1);'), L('done', '  return -1;'), L(null, '}')]],
+      python: [[L(null, 'def index_search(a, idx, t):'), L(null, '  lo, hi = 0, len(idx)-1'), L(null, '  while lo <= hi:'), L(null, '    mid = (lo+hi)//2'), L('compare', '    if a[idx[mid]] == t:'), L('found', '      return idx[mid]'), L('narrow', '    if a[idx[mid]] < t: lo = mid+1'), L(null, '    else: hi = mid-1'), L('done', '  return -1')]],
+      matlab: [[L(null, 'function i = indexSearch(a, idx, t)'), L(null, '  lo = 1; hi = numel(idx);'), L(null, '  while lo <= hi'), L(null, '    mid = floor((lo+hi)/2);'), L('compare', '    if a(idx(mid)) == t'), L('found', '      i = idx(mid); return;'), L('narrow', '    elseif a(idx(mid)) < t, lo = mid+1;'), L(null, '    else, hi = mid-1; end'), L('done', '  i = -1;')]],
+      r: [[L(null, 'indexSearch <- function(a, idx, t) {'), L(null, '  lo <- 1; hi <- length(idx)'), L(null, '  while (lo <= hi) {'), L(null, '    mid <- (lo+hi) %/% 2'), L('compare', '    if (a[idx[mid]] == t)'), L('found', '      return(idx[mid])'), L('narrow', '    if (a[idx[mid]] < t) lo <- mid+1 else hi <- mid-1'), L('done', '  -1'), L(null, '}')]],
+    },
+    findMin: {
+      csharp: [[L(null, 'int FindMin(int[] idx) {'), L('read', '  int p = idx[0];'), L('found', '  return p;'), L(null, '}')]],
+      rust: [[L(null, 'fn find_min(idx: &[usize]) -> usize {'), L('read', '  let p = idx[0];'), L('found', '  p'), L(null, '}')]],
+      js: [[L(null, 'function findMin(idx) {'), L('read', '  const p = idx[0];'), L('found', '  return p;'), L(null, '}')]],
+      python: [[L(null, 'def find_min(idx):'), L('read', '  p = idx[0]'), L('found', '  return p')]],
+      matlab: [[L(null, 'function p = findMin(idx)'), L('read', '  i = idx(1);'), L('found', '  p = i;'), L('done', 'end')]],
+      r: [[L(null, 'findMin <- function(idx) {'), L('read', '  p <- idx[1]'), L('found', '  p'), L(null, '}')]],
+    },
+    findMax: {
+      csharp: [[L(null, 'int FindMax(int[] idx) {'), L('read', '  int p = idx[idx.Length-1];'), L('found', '  return p;'), L(null, '}')]],
+      rust: [[L(null, 'fn find_max(idx: &[usize]) -> usize {'), L('read', '  let p = idx[idx.len()-1];'), L('found', '  p'), L(null, '}')]],
+      js: [[L(null, 'function findMax(idx) {'), L('read', '  const p = idx[idx.length-1];'), L('found', '  return p;'), L(null, '}')]],
+      python: [[L(null, 'def find_max(idx):'), L('read', '  p = idx[-1]'), L('found', '  return p')]],
+      matlab: [[L(null, 'function p = findMax(idx)'), L('read', '  i = idx(end);'), L('found', '  p = i;'), L('done', 'end')]],
+      r: [[L(null, 'findMax <- function(idx) {'), L('read', '  p <- idx[length(idx)]'), L('found', '  p'), L(null, '}')]],
+    },
+    sort: {
+      csharp: [[L(null, 'void Sort(int[] a, int[] idx) {'), L('read', '  var sorted = idx.Select(i => a[i]).ToArray();'), L('place', '  for (int k = 0; k < a.Length; k++) a[k] = sorted[k];'), L('done', '}')]],
+      rust: [[L(null, 'fn sort(a: &mut [i32], idx: &[usize]) {'), L('read', '  let sorted: Vec<i32> = idx.iter().map(|&i| a[i]).collect();'), L('place', '  for k in 0..a.len() { a[k] = sorted[k]; }'), L('done', '}')]],
+      js: [[L(null, 'function sort(a, idx) {'), L('read', '  const sorted = idx.map(i => a[i]);'), L('place', '  for (let k = 0; k < a.length; k++) a[k] = sorted[k];'), L('done', '}')]],
+      python: [[L(null, 'def sort(a, idx):'), L('read', '  sorted = [a[i] for i in idx]'), L('place', '  a[:] = sorted'), L('done', '  # sorted')]],
+      matlab: [[L(null, 'function a = sort(a, idx)'), L('read', '  sorted = a(idx);'), L('place', '  a = sorted;'), L('done', 'end')]],
+      r: [[L(null, 'sortList <- function(a, idx) {'), L('read', '  sorted <- a[idx]'), L('place', '  sorted'), L('done', '}')]],
     },
   };
 
   function get(op, lang) {
-    var byOp = CODE[op] || CODE.append;
+    var byOp = CODE[op] || CODE.add;
     var entry = byOp[lang] || byOp.csharp;
     return Array.isArray(entry[0]) ? entry : [entry];
   }
