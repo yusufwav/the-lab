@@ -32,6 +32,7 @@ labs/                   one page per laboratory
   networks.html           toolbox 04 · scheduling and flows
   sorting.html            toolbox 05 · sorting trace
   searching.html          toolbox 06 · searching
+  data-structures.html    toolbox 07 · data structures
   mechanics.html          laboratory shell (experiment pending)
   numerical-methods.html  laboratory shell (experiment pending)
   algorithms.html         the algorithms laboratory (sorting live)
@@ -79,11 +80,15 @@ js/lab/
     searching.js          pure step generators (linear + binary search)
     searching-code.js     the searching source listings, one per language
     searching-properties.js the searching property pack
+    data-structures.js    pure step generators (list, stack, queue, index)
+    data-structures-code.js the data-structure source listings, per language
+    data-structures-properties.js the data-structure property pack
     array-editor.js       canvas bar view + eased tone overlay
     preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
       searching.js
+      data-structures.js
 ```
 
 Engine files sit at the lab root, compositions under `experiments/`, and
@@ -142,10 +147,16 @@ network: Edmonds-Karp augmenting paths, the residual graph, the min cut, the
 max-flow min-cut theorem, bipartite matching through flows, and min-cost flow.
 The flow processes take a start and end from the user, like the traversal routes.
 
-**searching** — two processes over an array and a target. Linear checks each
+**searching** — six processes over an array and a target. Linear checks each
 element; binary halves the sorted range, ruling out the side that cannot hold
 the target. The probed index lights up, the range left is reported, and the
 source line is highlighted in the same six-language window.
+
+**data structures** - eight operations over a list you can drag to reorder:
+list append / insert-at / remove, stack push / pop, queue enqueue / dequeue, and
+an index lookup that sorts an index list then binary searches it. Only the
+relevant function is shown per operation, with a second row and second source
+window for the index lookup.
 
 **sorting** — the algorithms lab's first toolbox. Run bubble, selection, insertion, merge, quick or
 heap sort on an array and watch every comparison, swap and shift, with the
@@ -179,6 +190,6 @@ Typefaces are nnter and JetBrains Mono, both under the SnL Open Font License
 
 ## status
 
-Graph theory is complete (four toolboxes) and the algorithms lab has two working
-toolboxes (sorting and searching). Mechanics and numerical methods are
+Graph theory is complete (four toolboxes) and the algorithms lab has three working
+toolboxes (sorting, searching and data structures). Mechanics and numerical methods are
 structured and documented but not yet built.

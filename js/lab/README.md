@@ -33,11 +33,15 @@ js/lab/
     searching.js          pure step generators (linear + binary search)
     searching-code.js     the searching source listings, one per language
     searching-properties.js the searching property pack
+    data-structures.js    pure step generators (list, stack, queue, index)
+    data-structures-code.js the data-structure source listings, per language
+    data-structures-properties.js the data-structure property pack
     array-editor.js       canvas bar view + eased tone overlay
     preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
       searching.js
+      data-structures.js
 ```
 
 A new laboratory gets its own `graph-theory-lab`-style folder with the same
@@ -78,8 +82,9 @@ glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 
 The DOM entry points are `[data-experiment="graph-builder"]`,
 `[data-experiment="traversal"]`, `[data-experiment="theorems"]`,
-`[data-experiment="sorting"]` and
-`[data-experiment="searching"]`. Each toolbox
+`[data-experiment="sorting"]`,
+`[data-experiment="searching"]` and
+`[data-experiment="data-structures"]`. Each toolbox
 renders the whole workbench inside that element, so the experiment pages contain
 no experiment markup.
 
@@ -345,6 +350,32 @@ The canvas lights the probed index, keeps the still-possible range bright and
 rules out the discarded side. The engine is `algorithms-lab/searching.js` (pure
 `run(array, target) -> step[]` plus `overlay`), with `searching-code.js` and
 `searching-properties.js`.
+
+## the data structures toolbox
+
+`labs/data-structures.html` mounts `[data-experiment="data-structures"]`. It
+reuses the shell and swaps the subject for a list being changed. Elements are
+rounded tiles you can drag to reorder. Operations:
+
+| group | operations |
+| --- | --- |
+| list | append, insert at, remove |
+| stack | push, pop |
+| queue | enqueue, dequeue |
+| index | index lookup (sort an index list, then binary search it) |
+
+- **value / index** — steppers set the operand; the index stepper appears for
+  insert-at and remove.
+- **source** — only the relevant function is shown (append never shows remove).
+  The index lookup adds a second row (the sorted index list) and a second source
+  window (build, then search); each step highlights a single line.
+- **playback / speed** — as the other toolboxes (space play/pause, shift+space
+  step); a finished operation's result becomes the list the next one builds on.
+- **properties** (right panel) — elements, value, index, comparisons, list
+  sorted, index sorted, found, finished.
+
+Engine `algorithms-lab/data-structures.js` (pure `run(array, param) -> step[]`),
+with `data-structures-code.js` and `data-structures-properties.js`.
 
 ## experiment page background
 
