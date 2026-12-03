@@ -685,30 +685,18 @@
   .exp-codewin { left: 8px; right: 8px; width: auto; max-height: 40%; }
 }
 
-/* two source windows share a bottom-right tray (data structures) */
+/* source windows: one on the left, one on the right (data structures) */
 .exp-codewins {
-  position: absolute; right: 12px; bottom: 12px; z-index: 40;
-  display: flex; gap: 10px; max-width: 64%;
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 40;
+  display: flex; justify-content: space-between; gap: 12px;
   transition: opacity .22s ease;
 }
 .exp-codewins[aria-hidden="true"] { opacity: 0; pointer-events: none; }
-.exp-codewins .exp-codewin { position: static; flex: 1 1 0; width: auto; max-height: 54%; }
-
-/* the index-list row (index lookup) */
-.exp-stage-index { position: relative; flex: 0 0 auto; height: 30%; border-top: 1px solid var(--line); }
-.exp-stage-index[hidden] { display: none; }
-.exp-stage-index canvas { display: block; width: 100%; height: 100%; }
-.exp-index-tag {
-  position: absolute; left: 10px; top: 8px;
-  font-family: var(--font-jbm), monospace; font-size: 9px;
-  text-transform: uppercase; letter-spacing: .14em; color: var(--faint);
-}
-@media (max-width: 71.99rem) {
-  .exp-codewins { max-width: 70%; }
-}
+.exp-codewins[data-count="1"] { justify-content: flex-end; }
+.exp-codewins .exp-codewin { position: static; width: min(24rem, 46%); max-height: 54%; }
 @media (max-width: 40rem) {
-  .exp-codewins { left: 8px; right: 8px; max-width: none; }
-  .exp-codewins .exp-codewin { max-height: 40%; }
+  .exp-codewins { left: 8px; right: 8px; }
+  .exp-codewins .exp-codewin { width: min(20rem, 62%); max-height: 40%; }
 }
 
 /* theorem readout */

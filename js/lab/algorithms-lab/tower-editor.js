@@ -102,10 +102,15 @@
     }
 
     function setTowers(next) {
-      towers = [{ values: [], label: '' }, { values: [], label: '' }];
-      (next || []).forEach(function (t, i) { if (i < 2) towers[i] = { values: (t.values || []).slice(), label: t.label || labels[i] || '' }; });
-      for (var c = 0; c < columns; c++) if (!towers[c].label) towers[c].label = labels[c] || '';
-      anim = [{}, {}];
+      var fresh = [{ values: [], label: '' }, { values: [], label: '' }];
+      (next || []).forEach(function (t, i) { if (i < 2) fresh[i] = { values: (t.values || []).slice(), label: t.label || labels[i] || '' }; });
+      for (var c = 0; c < columns; c++) if (!fresh[c].label) fresh[c].label = labels[c] || '';
+      /* keep the easing state for a column whose length is unchanged, so
+         per-step updates glide instead of snapping */
+      for (var c2 = 0; c2 < columns; c2++) {
+        if (!(fresh[c2].values.length === towers[c2].values.length && anim[c2] && Object.keys(anim[c2]).length)) anim[c2] = {};
+      }
+      towers = fresh;
       if (stage) { stage.wake(); stage.render(); }
     }
     function setTones(col, obj) { tones[col] = obj || {}; if (stage) { stage.wake(); stage.render(); } }
