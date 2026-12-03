@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="noir" data-intro="on" class="LINzvG_variable fORdUq_variable antialiased">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>searching</title>
+<meta name="description" content="The searching toolbox: run linear or binary search for a target value and watch the probed index, the shrinking range and the source line that produced each step."/>
+<meta property="og:title" content="searching"/>
+<meta property="og:description" content="An interactive search. Understand the mathematics. Explore the behaviour. Inspect the implementation."/>
+<meta property="og:type" content="website"/>
+<link rel="icon" href="../icon.svg" sizes="any" type="image/svg+xml"/>
+<link rel="stylesheet" href="../styles/site.css"/>
+<link rel="stylesheet" href="../styles/custom.css"/>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("intro")==="off")document.documentElement.dataset.intro="off"}catch(e){}</script>
+</head>
+<body class="min-h-screen">
+<div hidden=""></div>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:font-mono text-sm focus:text-bg">skip to content</a>
+<canvas data-shark-bg data-shark-keepout=".exp-workbench" aria-hidden="true" class="shark-bg"></canvas>
+
+<header id="top" class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md">
+  <nav aria-label="Primary" class="mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4 font-mono text-[13px] sm:px-5">
+    <a class="font-semibold whitespace-nowrap text-fg" href="../index.html">the<span class="text-accent">.lab</span></a>
+    <ul class="flex items-center gap-1.5 text-muted sm:gap-5">
+      <li class="hidden sm:block"><a class="hover:text-fg" href="../index.html#about"><span data-scramble="true">philosophy</span></a></li>
+      <li><a class="hover:text-fg" href="../index.html#labs"><span data-scramble="true">labs</span></a></li>
+      <li><a class="hover:text-fg" href="../index.html#notes"><span data-scramble="true">notes</span></a></li>
+      <li>
+        <button type="button" class="flex h-8 items-center gap-1.5 rounded-md px-1.5 text-muted hover:text-fg" aria-label="Open command menu" title="command menu (⌘K)">
+          <span aria-hidden="true">⌘</span>
+          <span class="hidden text-[11px] lg:inline">K</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="flex size-8 items-center justify-center gap-1.5 rounded-md hover:text-fg sm:size-auto sm:px-1 sm:py-1" aria-label="Colour theme: noir. Switch theme" title="theme: noir (t)">
+          <span aria-hidden="true" class="size-3 rounded-full border border-line bg-accent"></span>
+          <span class="hidden lg:inline">noir</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="exp-main">
+  <div data-experiment="searching" class="exp-workbench-host"></div>
+</main>
+
+<div id="intro" aria-hidden="true" class="fixed inset-0 z-[200] cursor-pointer bg-black">
+  <canvas class="block h-full w-full"></canvas>
+  <div data-intro-text class="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm text-white sm:text-base">
+    <span data-intro-copy class="text-white/40">the lab</span>
+  </div>
+</div>
+<div aria-live="polite" class="pointer-events-none fixed inset-x-0 top-16 z-[95] flex justify-center px-4"></div>
+
+<script>window.__BASE__="../";</script>
+<script src="../js/site.js" defer></script>
+<script src="../js/lab/shared/vendor/ascii-sharks.js" defer></script>
+<script src="../js/lab/shared/shark-bg.js" defer></script>
+<script src="../js/lab/shared/registry.js" defer></script>
+<script src="../js/lab/shared/ui.js" defer></script>
+<script src="../js/lab/algorithms-lab/sorting.js" defer></script>
+<script src="../js/lab/algorithms-lab/searching.js" defer></script>
+<script src="../js/lab/algorithms-lab/searching-code.js" defer></script>
+<script src="../js/lab/algorithms-lab/searching-properties.js" defer></script>
+<script src="../js/lab/algorithms-lab/array-editor.js" defer></script>
+<script src="../js/lab/algorithms-lab/experiments/searching.js" defer></script>
+</body>
+</html>

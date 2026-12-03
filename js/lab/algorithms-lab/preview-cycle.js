@@ -1,10 +1,12 @@
 /*
- * Lab sorting preview cycle — one non-interactive box that sorts on a loop.
+ * Lab algorithms preview cycle — one non-interactive box that sorts and
+ * searches on a loop.
  *
  * Mounts a single array editor with input off and, every few seconds, picks a
- * random algorithm and input arrangement, loads a fresh array and plays a short
- * run through the shared overlay mapping. Pure eye candy: no input, pauses
- * off-screen, and freezes on a sorted frame under reduced motion.
+ * random algorithm (a sort or a search) and input arrangement, loads a fresh
+ * array and plays a short run through the shared overlay mapping. Pure eye
+ * candy: no input, pauses off-screen, freezes on a finished frame under reduced
+ * motion.
  */
 (function () {
   'use strict';
@@ -13,9 +15,10 @@
   if (!Lab.sorting || !Lab.ui || !Lab.arrayEditor) return;
 
   var SORT = Lab.sorting;
-  var STEP_MS = 540;   /* a touch quicker than the toolbox, for a lively loop */
-  var HOLD_MS = 1400;  /* rest on the sorted frame before switching */
-  var MAX_STEPS = 16;  /* keep a run short */
+  var SEARCH = Lab.searching || null;
+  var STEP_MS = 540;
+  var HOLD_MS = 1400;
+  var MAX_STEPS = 16;
 
   function rand(list) { return list[Math.floor(Math.random() * list.length)]; }
 
@@ -28,12 +31,20 @@
   }
 
   function buildAct() {
+    var n = 14;
+
+    if (SEARCH && Math.random() < 0.45) {
+      var sid = rand(SEARCH.ORDER);
+      var skind = rand(['random', 'few', 'reversed']);
+      var sbase = SORT.makeArray(skind, n);
+      var starget = SEARCH.makeTarget(sbase, Math.random() < 0.5 ? 'present' : 'random');
+      return { kind: 'search', id: sid, base: sbase, steps: cap(SEARCH.ALGORITHMS[sid].run(sbase, starget)) };
+    }
+
     var id = rand(SORT.ORDER);
     var kind = rand(['random', 'nearly', 'few', 'reversed']);
-    var n = 14;
     var base = SORT.makeArray(kind, n);
-    var steps = cap(SORT.ALGORITHMS[id].run(base));
-    return { id: id, base: base, steps: steps };
+    return { kind: 'sort', id: id, base: base, steps: cap(SORT.ALGORITHMS[id].run(base)) };
   }
 
   function mount(canvas) {
@@ -47,7 +58,7 @@
       if (!act) return;
       var step = act.steps[idx];
       editor.setArray(step.array);
-      editor.setOverlay(SORT.overlay(step, {}));
+      editor.setOverlay(act.kind === 'search' && SEARCH ? SEARCH.overlay(step, {}) : SORT.overlay(step, {}));
     }
 
     function schedule() {
@@ -82,11 +93,10 @@
     }
 
     if (Lab.ui.reduced()) {
-      /* a single, sorted, still frame */
       act = buildAct();
       idx = act.steps.length - 1;
       editor.setArray(act.steps[idx].array, { reveal: false });
-      editor.setOverlay(SORT.overlay(act.steps[idx], {}));
+      editor.setOverlay(act.kind === 'search' && SEARCH ? SEARCH.overlay(act.steps[idx], {}) : SORT.overlay(act.steps[idx], {}));
     } else {
       next();
     }

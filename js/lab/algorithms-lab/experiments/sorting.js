@@ -326,6 +326,9 @@
       var step = currentStep();
       editor.setArray(step ? step.array : baseArray);
       editor.setOverlay(focusBars ? { bars: focusBars, dim: true } : SORT.overlay(step, {}));
+      var focused = panel.getFocus();
+      lastResults = registry.evaluate(subject(), {});
+      panel.update(lastResults, focused);
       renderHud();
       renderOp();
       renderCode();

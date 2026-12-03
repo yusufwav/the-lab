@@ -615,6 +615,22 @@
 }
 .exp-op-note { color: var(--fg); font-size: 11px; }
 
+/* target stepper (searching) */
+.exp-target { display: flex; align-items: center; gap: 6px; }
+.exp-target-btn {
+  flex: 0 0 auto; width: 26px; height: 26px; border: 1px solid var(--line);
+  border-radius: 6px; color: var(--muted); background: var(--surface-2);
+  font-family: var(--font-jbm), monospace; font-size: 14px; line-height: 1;
+}
+.exp-target-btn:hover { color: var(--fg); border-color: var(--faint); }
+.exp-target-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.exp-target-value {
+  flex: 1 1 auto; text-align: center; padding: 4px 0;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+  color: var(--fg); font-family: var(--font-jbm), monospace; font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* source mini window — a glass panel in the bottom-right corner (sorting) */
 .exp-codewin {
   position: absolute; right: 12px; bottom: 12px; z-index: 40;
