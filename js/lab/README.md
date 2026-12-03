@@ -15,6 +15,7 @@ js/lab/
     graph-properties.js   the 23 graph properties
     traversal.js          pure step generators for the 13 processes
     theorems.js           pure step verifications for the 17 theorems
+    networks.js           pure step processors for scheduling and flows
     graph-editor.js       canvas editor + eased overlay layer
     graph-preview.js      eye candy for the bench
     traversal-preview.js  the same, for search
@@ -22,6 +23,7 @@ js/lab/
       graph-builder.js
       traversal.js
       theorems.js
+      networks.js
 ```
 
 A new laboratory gets its own `graph-theory-lab`-style folder with the same
@@ -41,12 +43,14 @@ moves into a lab folder, and nothing lab-specific moves into `shared/`.
 | `graph-properties.js` | the graph property pack consumed by `registry.js`. | yes |
 | `traversal.js` | pure step generators for the MAPV101 graph processes: bfs, dfs, topological, dijkstra, critical path, levels/eccentricity, prim, kruskal, eulerian, hamiltonian, max flow, bipartite, chromatic. Each step is a full snapshot, so a run can be scrubbed either way. | yes, but no DOM |
 | `theorems.js` | pure step verifications for the MAPV101 theorems: handshaking, odd-degree corollary, tree theorems, Cayley, Euler, Dirac, Ore, edge-count threshold, graph closure, Euler's formula, the planar size and degree bounds, Kuratowski, max-flow min-cut, Brooks, Menger, Kőnig. Each theorem is its own module with `run(graph, start, end)`; the hypothesis is checked step by step, then the conclusion is drawn or a counterexample shown. | yes, but no DOM |
+| `networks.js` | pure step processors for the MAPV101 networks topic: critical-path scheduling (earliest finish, latest start, critical path, slack) and network flows (max flow, residual graph, min cut, max-flow min-cut, bipartite matching, min-cost flow). Each process is its own module with `run(graph, start, end)`. | yes, but no DOM |
 | `graph-editor.js` | reusable canvas editor: select, add, connect, delete, drag, weights, undo, focus witnesses, grid snap, non-interactive mode, and a generic eased overlay layer. | yes, but no page |
 | `graph-preview.js` | non-interactive eye-candy: mounts the editor with input off and autoplays random graphs/focus on a loop. | yes, but no page |
 | `traversal-preview.js` | the same idea for search: autoplays real process runs through the shared overlay mapping. | yes, but no page |
 | `experiments/graph-builder.js` | the toolbox: a full-size graph canvas with floating tools/properties panels. | yes |
 | `experiments/traversal.js` | the traversal toolbox: pick a process, pick the route ends, then play, step or reset. | yes |
 | `experiments/theorems.js` | the theorems toolbox: pick a theorem, then play, step or reset through its verification; the right panel is the theorem readout (statement + live checks + verdict). | yes |
+| `experiments/networks.js` | the networks toolbox: pick a process, then play, step or reset; the right panel is the readout (description + live metrics + verdict). | yes |
 
 There are deliberately two `traversal.js` files, in different layers:
 `graph-theory-lab/traversal.js` is the **engine** (pure functions, no DOM) and
@@ -59,7 +63,8 @@ Likewise `shark-bg.js` and `vendor/ascii-sharks.js` are not duplicates:
 glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 
 The DOM entry points are `[data-experiment="graph-builder"]`,
-`[data-experiment="traversal"]` and `[data-experiment="theorems"]`. Each toolbox
+`[data-experiment="traversal"]` and `[data-experiment="theorems"]` and
+`[data-experiment="networks"]`. Each toolbox
 renders the whole workbench inside that element, so the experiment pages contain
 no experiment markup.
 
@@ -100,10 +105,11 @@ ask for a slice instead of hard-coding their own list:
 ```js
 Lab.graph.presets({ tags: ['basic'] })   // the graph builder: structure
 Lab.graph.presets({ tags: ['theorem'] }) // the theorems toolbox: the full catalogue
+Lab.graph.presets({ tags: ['network'] }) // the networks toolbox: dags and flow networks
 Lab.graph.presets()                      // the traversal toolbox: everything
 ```
 
-Tags are `basic`, `big`, `directed` and `theorem`. The builder takes the small
+Tags are `basic`, `big`, `directed`, `theorem` and `network`. The builder takes the small
 structural graphs and leaves the large ones and the directed networks to
 traversal, which is often better served by a bigger canvas — a 4 × 4 grid, a
 fifteen-vertex binary tree, a ten-vertex flow network. The theorems toolbox takes
@@ -229,6 +235,34 @@ A step's `nodes` / `edges` are the editor's overlay vocabulary (`current`,
 `path`, `skip`), so the picture and the mathematics can never drift apart. The
 toolbox, the readout and the keyboard shortcuts pick the new theorem up with no
 other change.
+
+## the networks toolbox
+
+`labs/networks.html` mounts `[data-experiment="networks"]`. It reuses the same
+shell and swaps the tools for the MAPV101 network processes, grouped in the
+panel. Pick one, then play, step or scrub:
+
+| group | processes |
+| --- | --- |
+| schedule | earliest finish, latest start, critical path, slack / float |
+| flow | max flow, residual graph, min cut, max-flow min-cut |
+| matching | bipartite matching through flows |
+| cost | min-cost max flow |
+
+- **scheduling** is activity-on-edge: edges are tasks (weight = duration),
+  nodes are events. The forward pass gives the earliest event times, the
+  backward pass the latest, and an edge is critical when its slack is zero.
+- **flow** is directed with capacities (weight = capacity). Edmonds-Karp
+  pushes flow along shortest augmenting paths; the residual graph keeps a
+  forward and backward residual; the min cut is the reachable side of the
+  final residual.
+- **matching** turns a bipartite graph into a unit flow network and reads the
+  matching off the flow.
+- **min-cost** uses unit capacities and cost = weight, pushing flow along the
+  cheapest path each time.
+
+The flow processes (max flow, residual, min cut, max-flow min-cut, min-cost)
+take a **start** and an **end** from the user, exactly like the traversal routes.
 
 ## experiment page background
 

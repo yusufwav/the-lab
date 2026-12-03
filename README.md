@@ -29,6 +29,7 @@ labs/                   one page per laboratory
   graph-builder.html      toolbox 01 · draw and inspect
   traversal.html          toolbox 02 · search and replay
   theorems.html           toolbox 03 · the theorems, verified
+  networks.html           toolbox 04 · scheduling and flows
   mechanics.html          laboratory shell (experiment pending)
   numerical-methods.html  laboratory shell (experiment pending)
   algorithms.html         laboratory shell (experiment pending)
@@ -58,6 +59,7 @@ js/lab/
     graph-properties.js     the 23 graph properties, in 6 groups
     traversal.js            pure step generators for the 13 processes
     theorems.js             pure step verifications for the 17 theorems
+    networks.js             pure step processors for scheduling and flows
     graph-editor.js         canvas editor + eased overlay layer
     graph-preview.js        eye candy for the bench
     traversal-preview.js    the same, for search
@@ -65,6 +67,7 @@ js/lab/
       graph-builder.js
       traversal.js
       theorems.js
+      networks.js
 ```
 
 Engine files sit at the lab root, compositions under `experiments/`, and
@@ -76,7 +79,7 @@ both kept.
 Nothing below `experiments/` knows what a page is. Swapping the property pack
 for a numerical-methods one would leave the panel working unchanged.
 
-## the three toolboxes
+## the four toolboxes
 
 **graph builder** — place vertices, connect them, add weights, and read the
 live properties: order, size, density, components, cycles, degree sequence,
@@ -114,6 +117,13 @@ the graph or a counterexample lights up in red:
 
 Theorems that need two ends (max-flow min-cut, Menger) take a start and an end
 from the user, exactly like the traversal routes.
+
+**networks** - ten processes across scheduling and flows, each a pure function
+of the graph. Run the critical-path method on a project dag (earliest and
+latest event times, the critical path, slack), then push flow through a
+network: Edmonds-Karp augmenting paths, the residual graph, the min cut, the
+max-flow min-cut theorem, bipartite matching through flows, and min-cost flow.
+The flow processes take a start and end from the user, like the traversal routes.
 
 ## design notes
 
