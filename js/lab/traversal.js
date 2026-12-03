@@ -1062,18 +1062,24 @@
     return steps;
   }
 
-  /* ---------------- chromatic (greedy colouring) ---------------- */
+  /* ---------------- chromatic colouring ----------------
+   * The method must agree with the chromatic-number property, so it runs the
+   * exact solver from graph.js (the same one the property uses) and then
+   * reveals that colouring one vertex at a time. The greedy pass is only the
+   * solver's upper bound; when the search is capped the result is reported as
+   * a bound rather than as the chromatic number. */
 
   function chromatic(g, start) {
     var steps = [];
     if (!g.order) return steps;
-    var adj = G.adjacency(g);
-    var deg = G.degrees(g);
-    var order = g.vertices.slice().sort(function (a, b) {
-      return deg.get(b.id) - deg.get(a.id) || a.label.localeCompare(b.label);
-    });
+    var solved = G.chromatic(g);
     var colors = new Map();
     var k = 0;
+    var order = g.vertices.slice().sort(function (a, b) {
+      var byColor = solved.colours.get(a.id) - solved.colours.get(b.id);
+      if (byColor !== 0) return byColor;
+      return a.label.localeCompare(b.label);
+    });
 
     function push(type, extra) {
       steps.push(base(type, Object.assign({
@@ -1083,26 +1089,20 @@
       }, extra || {})));
     }
 
-    push('init', { note: 'colour the vertices · smallest colour not used next door' });
+    push('init', { note: 'find a proper colouring · ' + solved.k + (solved.exact ? ' is optimal' : '*') });
 
     order.forEach(function (v) {
-      var banned = new Set();
-      (adj.get(v.id) || []).forEach(function (n) {
-        if (colors.has(n)) banned.add(colors.get(n));
-      });
-      var c = 0;
-      while (banned.has(c)) c++;
+      var c = solved.colours.get(v.id);
       colors.set(v.id, c);
       if (c + 1 > k) k = c + 1;
       push('colour', {
         node: v.id,
-        note: 'colour ' + v.label + ' with ' + c + (k > 1 ? ' · ' + k + ' in play' : ''),
+        note: 'colour ' + v.label + ' with ' + c,
       });
     });
 
-    var exact = G.chromatic(g);
     var summary = k + ' colour' + (k === 1 ? '' : 's') + ' · ' +
-      (exact.exact && exact.k === k ? 'optimal' : 'greedy, optimum is ' + exact.k + (exact.exact ? '' : '*'));
+      (solved.exact ? 'optimal' : 'greedy upper bound (search capped)');
     steps.push(base('done', {
       node: order.length ? order[order.length - 1].id : null,
       colors: Object.fromEntries(colors),
@@ -1244,6 +1244,7 @@
     critical: critical,
     maxflow: maxflow,
     bipartite: bipartite,
+    chromatic: chromatic,
     levels: levels,
     overlay: overlay,
     label: label,
