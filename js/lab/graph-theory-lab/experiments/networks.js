@@ -92,7 +92,7 @@
             '<p class="exp-group-label">playback</p>' +
             '<div class="exp-tools-col">' +
               '<button type="button" class="exp-tool exp-tool-wide" data-action="play" aria-pressed="false"><span class="exp-tool-label">play</span><kbd>␣</kbd></button>' +
-              '<button type="button" class="exp-tool exp-tool-wide" data-action="step"><span class="exp-tool-label">step</span><kbd>→</kbd></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-action="step"><span class="exp-tool-label">step</span><kbd>⇧␣</kbd></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-action="reset"><span class="exp-tool-label">reset</span><kbd>r</kbd></button>' +
             '</div>' +
             '<p class="exp-group-label">speed</p>' +
@@ -110,7 +110,7 @@
 
         '<div class="exp-center">' +
           '<div class="exp-stage">' +
-            '<canvas data-canvas tabindex="0" aria-label="network canvas. 1 to 9 pick a process, space plays, right arrow steps, r resets. click a vertex to set the source."></canvas>' +
+            '<canvas data-canvas tabindex="0" aria-label="network canvas. 1 to 9 pick a process, space plays or pauses, shift+space steps, r resets. click a vertex to set the source."></canvas>' +
             '<div class="exp-hud">' +
               '<span data-hud-mode>earliest</span>' +
               '<span data-hud-hint>forward pass</span>' +
@@ -546,13 +546,14 @@
         renderRoute();
         return;
       }
-      if (key === ' ') {
+      var playback = Lab.ui.playbackAction(event);
+      if (playback === 'play') {
         event.preventDefault();
         playing ? stop() : play();
-      } else if (key === 'ArrowRight') {
+      } else if (playback === 'step') {
         event.preventDefault();
         stepOnce();
-      } else if (key === 'ArrowLeft') {
+      } else if (playback === 'back') {
         event.preventDefault();
         stop();
         if (index > 0) { index--; apply(); }

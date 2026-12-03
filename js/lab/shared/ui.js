@@ -330,6 +330,20 @@
     return node;
   }
 
+  /* ---------------- playback keys ----------------
+   * One convention for every experiment (and future ones): space toggles
+   * play/pause, shift+space steps, and the left/right arrows also step/back.
+   * Returns 'play', 'step', 'back' or null. */
+  function playbackAction(event) {
+    var k = event.key;
+    if (k === ' ' || k === 'Spacebar' || event.code === 'Space') {
+      return event.shiftKey ? 'step' : 'play';
+    }
+    if (k === 'ArrowRight') return 'step';
+    if (k === 'ArrowLeft') return 'back';
+    return null;
+  }
+
   ui.stage = stage;
   ui.propertyPanel = propertyPanel;
   ui.palette = palette;
@@ -350,4 +364,5 @@
   ui.easeOutCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
   ui.easeInOutCubic = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   ui.easeOutBack = function (t) { var c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  ui.playbackAction = playbackAction;
 })();

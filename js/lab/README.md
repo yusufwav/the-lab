@@ -151,7 +151,7 @@ and swaps the tools for the MAPV101 graph processes, grouped in the panel:
 | flows | max flow (edmonds-karp) |
 | colouring | bipartite, chromatic |
 
-- **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
+- **playback** — play/pause (`space`), step (`shift+space` or `→`), reset (`r`); `←` steps back.
 - **speed** — slow / normal / fast.
 - **view** — weights, badges (visit order, tentative distances, colour class,
   or flow on an edge) and direction. A directed edge always draws an arrowhead.
@@ -224,7 +224,7 @@ draws itself over the graph — or a counterexample lights up in red.
 | colouring | Brooks' theorem |
 | connectivity | Menger's theorem, Kőnig's theorem |
 
-- **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
+- **playback** — play/pause (`space`), step (`shift+space` or `→`), reset (`r`); `←` steps back.
 - **speed** — slow / normal / fast.
 - **view** — degrees (badges on the vertices).
 - **preset** — the `theorem` slice: the whole catalogue, since each graph is a
@@ -302,7 +302,7 @@ produced the current state is highlighted in the panel.
   run restarts from the top. The dragged bar follows the pointer, its neighbours
   slide aside, and everything eases into place on drop.
 - **size** — 8 to 24 elements.
-- **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
+- **playback** — play/pause (`space`), step (`shift+space` or `→`), reset (`r`); `←` steps back.
 - **speed** — slow / normal / fast. The per-step delay scales with the
   element count, so one pass takes the same wall-clock time at 8 or 24 elements.
 - **source** — a glass mini window in the bottom-right corner showing the

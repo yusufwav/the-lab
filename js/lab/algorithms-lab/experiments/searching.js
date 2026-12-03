@@ -111,7 +111,7 @@
             '<p class="exp-group-label">playback</p>' +
             '<div class="exp-tools-col">' +
               '<button type="button" class="exp-tool exp-tool-wide" data-action="play" aria-pressed="false"><span class="exp-tool-label">play</span><kbd>␣</kbd></button>' +
-              '<button type="button" class="exp-tool exp-tool-wide" data-action="step"><span class="exp-tool-label">step</span><kbd>→</kbd></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-action="step"><span class="exp-tool-label">step</span><kbd>⇧␣</kbd></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-action="reset"><span class="exp-tool-label">reset</span><kbd>r</kbd></button>' +
             '</div>' +
             '<p class="exp-group-label">speed</p>' +
@@ -127,7 +127,7 @@
         /* ---- centre: array ---- */
         '<div class="exp-center">' +
           '<div class="exp-stage">' +
-            '<canvas data-canvas tabindex="0" aria-label="searching canvas. 1 to 2 pick an algorithm, space plays, right arrow steps, r resets, s regenerates. use the target controls to change the value being looked for. drag a box to reorder the elements."></canvas>' +
+            '<canvas data-canvas tabindex="0" aria-label="searching canvas. 1 to 2 pick an algorithm, space plays or pauses, shift+space steps, r resets, s regenerates. use the target controls to change the value being looked for. drag a box to reorder the elements."></canvas>' +
             '<div class="exp-hud">' +
               '<span data-hud-mode>linear</span>' +
               '<span data-hud-hint>press play to search</span>' +
@@ -540,13 +540,14 @@
         setAlgo(ALGO_KEYS[key]);
         return;
       }
-      if (key === ' ') {
+      var playback = Lab.ui.playbackAction(event);
+      if (playback === 'play') {
         event.preventDefault();
         playing ? stop() : play();
-      } else if (key === 'ArrowRight') {
+      } else if (playback === 'step') {
         event.preventDefault();
         stepOnce();
-      } else if (key === 'ArrowLeft') {
+      } else if (playback === 'back') {
         event.preventDefault();
         stop();
         focusBars = null;
