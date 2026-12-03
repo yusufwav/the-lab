@@ -889,6 +889,104 @@
       g.addEdge(f, i, 4, 'uv');
       g.addEdge(h, t, 4, 'uv');
       g.addEdge(i, t, 3, 'uv');
+    } else if (name === 'bowtie') {
+      /* two triangles sharing a vertex: every degree even (so an Eulerian
+         circuit exists) yet the shared vertex is a cut vertex, so no
+         Hamiltonian cycle - the classic Ore / Dirac counterexample */
+      const spots = [[0.28, 0.24], [0.72, 0.24], [0.5, 0.5], [0.28, 0.76], [0.72, 0.76]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d, e] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(a, c); g.addEdge(b, c);
+      g.addEdge(d, e); g.addEdge(d, c); g.addEdge(e, c);
+    } else if (name === 'paw') {
+      /* a triangle with a pendant: exactly two odd vertices (3 and 1), so an
+         Eulerian trail exists but no Eulerian circuit */
+      const spots = [[0.3, 0.34], [0.7, 0.34], [0.5, 0.62], [0.5, 0.86]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(a, c); g.addEdge(b, c); g.addEdge(c, d);
+    } else if (name === 'bull') {
+      /* a triangle with two pendants: four odd vertices, so no Eulerian walk */
+      const spots = [[0.3, 0.42], [0.7, 0.42], [0.5, 0.7], [0.14, 0.16], [0.86, 0.16]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d, e] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(a, c); g.addEdge(b, c);
+      g.addEdge(a, d); g.addEdge(b, e);
+    } else if (name === 'diamond') {
+      /* K4 minus an edge: the two degree-2 vertices are non-adjacent and sum
+         to n, so the closure adds their edge and becomes K4 (Hamiltonian) */
+      const spots = [[0.5, 0.16], [0.5, 0.84], [0.18, 0.5], [0.82, 0.5]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(a, c); g.addEdge(a, d);
+      g.addEdge(b, c); g.addEdge(b, d);
+    } else if (name === 'c5') {
+      /* the 5-cycle: an odd cycle, so Brooks' exception applies (chi = 3 = D + 1) */
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        const p = circlePoint(i, n, 0.34, 0.5, 0.5);
+        g.addVertex(p[0], p[1]);
+      }
+      for (let i = 0; i < n; i++) g.addEdge(g.vertices[i].id, g.vertices[(i + 1) % n].id);
+    } else if (name === 'k4') {
+      /* complete K4: satisfies Dirac and Ore, planar (v - e + f = 4 - 6 + 4 = 2),
+         and a Brooks exception (complete, chi = 4 = D + 1) */
+      const n = 4;
+      for (let i = 0; i < n; i++) {
+        const p = circlePoint(i, n, 0.34, 0.5, 0.5);
+        g.addVertex(p[0], p[1]);
+      }
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) g.addEdge(g.vertices[i].id, g.vertices[j].id);
+      }
+    } else if (name === 'prism') {
+      /* the triangular prism: 3-regular and planar (f = 5), so it meets Dirac
+         exactly (min degree 3 = n/2) and has a Hamiltonian cycle */
+      const spots = [
+        [0.5, 0.12], [0.16, 0.72], [0.84, 0.72],
+        [0.5, 0.38], [0.34, 0.62], [0.66, 0.62],
+      ];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d, e, f] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(b, c); g.addEdge(c, a);
+      g.addEdge(d, e); g.addEdge(e, f); g.addEdge(f, d);
+      g.addEdge(a, d); g.addEdge(b, e); g.addEdge(c, f);
+    } else if (name === 'cube') {
+      /* the cube Q3: 3-regular, bipartite and planar (f = 6); a Konig graph,
+         and a Dirac counterexample (min degree 3 < n/2 = 4) that is still
+         Hamiltonian */
+      const spots = [
+        [0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8],
+        [0.38, 0.38], [0.62, 0.38], [0.62, 0.62], [0.38, 0.62],
+      ];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d, e, f, h, i] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(b, c); g.addEdge(c, d); g.addEdge(d, a);
+      g.addEdge(e, f); g.addEdge(f, h); g.addEdge(h, i); g.addEdge(i, e);
+      g.addEdge(a, e); g.addEdge(b, f); g.addEdge(c, h); g.addEdge(d, i);
+    } else if (name === 'ladder') {
+      /* a 2 x 4 ladder: bipartite and planar (f = 5), a Konig graph */
+      const xs = [0.2, 0.4, 0.6, 0.8];
+      xs.forEach((x) => g.addVertex(x, 0.3));
+      xs.forEach((x) => g.addVertex(x, 0.7));
+      for (let k = 0; k < 3; k++) {
+        g.addEdge(g.vertices[k].id, g.vertices[k + 1].id);
+        g.addEdge(g.vertices[k + 4].id, g.vertices[k + 5].id);
+      }
+      for (let k = 0; k < 4; k++) g.addEdge(g.vertices[k].id, g.vertices[k + 4].id);
+    } else if (name === 'claw') {
+      /* the claw K1,3: a tree, and the simplest bipartite matching example */
+      g.addVertex(0.5, 0.5);
+      const spots = [[0.5, 0.16], [0.16, 0.74], [0.84, 0.74]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      for (let i = 1; i < g.vertices.length; i++) g.addEdge(g.vertices[0].id, g.vertices[i].id);
+    } else if (name === 'house') {
+      /* the house graph: a square with a triangular roof, planar and Hamiltonian */
+      const spots = [[0.3, 0.45], [0.7, 0.45], [0.7, 0.82], [0.3, 0.82], [0.5, 0.14]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [a, b, c, d, e] = g.vertices.map((v) => v.id);
+      g.addEdge(a, b); g.addEdge(b, c); g.addEdge(c, d); g.addEdge(d, a);
+      g.addEdge(a, e); g.addEdge(b, e);
     } else if (name === 'random') {
       const n = 7;
       for (let i = 0; i < n; i++) {
@@ -959,6 +1057,17 @@
     { id: 'grid', label: 'grid · 3 × 3', tags: ['basic', 'theorem'] },
     { id: 'grid4', label: 'grid · 4 × 4', tags: ['big', 'theorem'] },
     { id: 'petersen', label: 'petersen graph', tags: ['basic', 'theorem'] },
+    { id: 'bowtie', label: 'bowtie', tags: ['theorem'] },
+    { id: 'paw', label: 'paw', tags: ['theorem'] },
+    { id: 'bull', label: 'bull', tags: ['theorem'] },
+    { id: 'diamond', label: 'diamond · K4 − e', tags: ['theorem'] },
+    { id: 'c5', label: 'cycle · C5', tags: ['theorem'] },
+    { id: 'k4', label: 'complete · K4', tags: ['theorem'] },
+    { id: 'prism', label: 'prism', tags: ['theorem'] },
+    { id: 'cube', label: 'cube · Q3', tags: ['theorem'] },
+    { id: 'ladder', label: 'ladder · 2 × 4', tags: ['theorem'] },
+    { id: 'claw', label: 'claw · K1,3', tags: ['theorem'] },
+    { id: 'house', label: 'house', tags: ['theorem'] },
     { id: 'random', label: 'random · 7 vertices', tags: ['basic', 'theorem'] },
     { id: 'random12', label: 'random · 12 vertices', tags: ['big', 'theorem'] },
     { id: 'dag', label: 'dag · directed', tags: ['directed', 'theorem'] },
