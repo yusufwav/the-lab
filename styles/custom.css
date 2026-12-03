@@ -424,18 +424,30 @@
 .exp-log .l-danger { color: var(--danger); }
 .exp-log .l-dim { color: var(--faint); }
 
-.exp-props-list, .exp-matrix-wrap, .exp-log {
-  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+/* scrollbars — transparent track and arrows; a subtle, theme-aware thumb that
+   lights up to the accent on hover (WebKit animates the colour; Firefox uses
+   scrollbar-color) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent;
 }
-.exp-props-list::-webkit-scrollbar, .exp-matrix-wrap::-webkit-scrollbar, .exp-log::-webkit-scrollbar {
-  width: 8px; height: 8px;
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--line);
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  transition: background-color 200ms ease;
 }
-.exp-props-list::-webkit-scrollbar-thumb, .exp-matrix-wrap::-webkit-scrollbar-thumb, .exp-log::-webkit-scrollbar-thumb {
-  border-radius: 999px; background: var(--line);
-}
-.exp-props-list::-webkit-scrollbar-track, .exp-matrix-wrap::-webkit-scrollbar-track, .exp-log::-webkit-scrollbar-track {
+*::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+*::-webkit-scrollbar-button {
   background: transparent;
+  border: 0;
+  width: 0;
+  height: 0;
 }
+*::-webkit-scrollbar-corner { background: transparent; }
 
 @keyframes exp-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
