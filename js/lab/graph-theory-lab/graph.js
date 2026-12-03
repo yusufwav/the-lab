@@ -987,6 +987,35 @@
       const [a, b, c, d, e] = g.vertices.map((v) => v.id);
       g.addEdge(a, b); g.addEdge(b, c); g.addEdge(c, d); g.addEdge(d, a);
       g.addEdge(a, e); g.addEdge(b, e);
+    } else if (name === 'project') {
+      /* an activity-on-edge project dag: edges are tasks (weight = duration),
+         nodes are events. The longest path S-B-D-T fixes the makespan at 10 */
+      const spots = [[0.08, 0.5], [0.3, 0.22], [0.3, 0.78], [0.55, 0.22], [0.55, 0.78], [0.9, 0.5]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [s, a, b, c, d, t] = g.vertices.map((v) => v.id);
+      g.addEdge(s, a, 4, 'uv'); g.addEdge(s, b, 3, 'uv');
+      g.addEdge(a, c, 2, 'uv'); g.addEdge(b, c, 1, 'uv');
+      g.addEdge(b, d, 5, 'uv'); g.addEdge(c, d, 1, 'uv');
+      g.addEdge(c, t, 3, 'uv'); g.addEdge(d, t, 2, 'uv');
+    } else if (name === 'matching') {
+      /* a bipartite graph with a perfect matching: four left, four right */
+      const ys = [0.2, 0.4, 0.6, 0.8];
+      ys.forEach((y) => g.addVertex(0.26, y));
+      ys.forEach((y) => g.addVertex(0.74, y));
+      const [l0, l1, l2, l3, r0, r1, r2, r3] = g.vertices.map((v) => v.id);
+      g.addEdge(l0, r0); g.addEdge(l0, r1);
+      g.addEdge(l1, r0); g.addEdge(l1, r2);
+      g.addEdge(l2, r1); g.addEdge(l2, r3);
+      g.addEdge(l3, r2); g.addEdge(l3, r3);
+    } else if (name === 'mincost') {
+      /* a directed network with costs (weight = cost): two edge-disjoint
+         paths, the cheaper one S-B-T, so min-cost max flow is not just max flow */
+      const spots = [[0.08, 0.5], [0.4, 0.22], [0.4, 0.78], [0.9, 0.5]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [s, a, b, t] = g.vertices.map((v) => v.id);
+      g.addEdge(s, a, 2, 'uv'); g.addEdge(s, b, 1, 'uv');
+      g.addEdge(a, b, 1, 'uv'); g.addEdge(a, t, 4, 'uv');
+      g.addEdge(b, t, 1, 'uv');
     } else if (name === 'random') {
       const n = 7;
       for (let i = 0; i < n; i++) {
@@ -1070,9 +1099,12 @@
     { id: 'house', label: 'house', tags: ['theorem'] },
     { id: 'random', label: 'random · 7 vertices', tags: ['basic', 'theorem'] },
     { id: 'random12', label: 'random · 12 vertices', tags: ['big', 'theorem'] },
-    { id: 'dag', label: 'dag · directed', tags: ['directed', 'theorem'] },
-    { id: 'flow', label: 'flow · network', tags: ['directed', 'theorem'] },
-    { id: 'network', label: 'network · 10 vertices', tags: ['directed', 'big', 'theorem'] },
+    { id: 'dag', label: 'dag · directed', tags: ['directed', 'theorem', 'network'] },
+    { id: 'flow', label: 'flow · network', tags: ['directed', 'theorem', 'network'] },
+    { id: 'network', label: 'network · 10 vertices', tags: ['directed', 'big', 'theorem', 'network'] },
+    { id: 'project', label: 'project · 6 events', tags: ['directed', 'network'] },
+    { id: 'matching', label: 'matching · bipartite', tags: ['network'] },
+    { id: 'mincost', label: 'min-cost · network', tags: ['directed', 'network'] },
   ];
 
   function presets(options) {
