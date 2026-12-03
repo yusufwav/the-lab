@@ -603,6 +603,36 @@
 .exp-route-dot-end { background: #33c8cc; }
 .exp-route-arrow { color: var(--faint); }
 
+/* current-operation readout, shown above the property list (sorting) */
+.exp-op {
+  display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto;
+  padding: 7px 12px; border-bottom: 1px solid var(--line);
+  background: var(--surface-2); font-family: var(--font-jbm), monospace;
+}
+.exp-op-label {
+  color: var(--faint); font-size: 8.5px;
+  text-transform: uppercase; letter-spacing: .16em;
+}
+.exp-op-note { color: var(--fg); font-size: 11px; }
+
+/* source listing with the running line highlighted (sorting) */
+.exp-code {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+  overflow: hidden; font-family: var(--font-jbm), monospace; font-size: 10px;
+  line-height: 1.5;
+}
+.exp-code-line {
+  display: flex; gap: 8px; padding: 1px 8px; color: var(--faint);
+  border-left: 2px solid transparent; transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+.exp-code-line.is-active {
+  color: var(--fg); background: var(--surface-2);
+  border-left-color: var(--accent);
+}
+.exp-code-num { flex: 0 0 auto; color: var(--faint); user-select: none; }
+.exp-code-line.is-active .exp-code-num { color: var(--accent); }
+.exp-code-text { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+
 /* theorem readout */
 .exp-theorem-statement {
   flex: 0 0 auto; padding: 10px 12px; border-bottom: 1px solid var(--line);

@@ -82,7 +82,7 @@
           </div>
           <div>
             <dt class="text-faint">experiments</dt>
-            <dd class="mt-1 whitespace-nowrap text-fg">04 planned</dd>
+            <dd class="mt-1 whitespace-nowrap text-fg">01 running</dd>
           </div>
           <div>
             <dt class="text-faint">status</dt>
@@ -98,9 +98,9 @@
           <span class="mr-2 text-accent">#</span>
           <span data-scramble="true">experiments</span>
         </h2>
-        <span class="font-mono text-xs text-faint">04 planned · 00 running</span>
+        <span class="font-mono text-xs text-faint">04 planned · 01 running</span>
       </div>
-      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">every experiment will share the same shell: a canvas, a small set of controls, the current state, and the code path that produced it. <span class="text-faint">nothing on this page runs yet.</span></p>
+      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">every experiment shares the same shell: a canvas, a small set of controls, the current state, and the code path that produced it. <span class="text-faint">the sorting trace runs today; the rest are planned.</span></p>
 
       <ul class="grid gap-4 md:grid-cols-2">
         <li>
@@ -112,7 +112,7 @@
             <div class="flex flex-1 flex-col p-4">
               <div class="flex items-start justify-between gap-3">
                 <h3 class="font-mono text-base font-semibold text-fg">
-                  <a href="#bench" data-experiment-link="sorting-trace" class="after:absolute after:inset-0 focus-visible:outline-none">sorting trace</a>
+                  <a href="sorting.html" data-experiment-link="sorting" class="after:absolute after:inset-0 focus-visible:outline-none">sorting trace</a>
                 </h3>
                 <span class="font-mono text-[11px] text-faint">01</span>
               </div>
@@ -120,8 +120,8 @@
               <p class="mt-2 text-[13.5px] leading-relaxed text-muted">bubble, insertion and selection sort on the same input, synchronised with the code that runs them.</p>
               <p class="mt-auto flex flex-wrap items-center gap-1.5 pt-4"><span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">bubble</span><span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">insertion</span><span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">selection</span><span class="rounded border border-line bg-bg/60 px-1.5 py-0.5 font-mono text-[11px] text-muted">trace</span></p>
               <p class="mt-3 flex items-center justify-between border-t border-line/60 pt-3 font-mono text-[11px] text-faint">
-                <span>experiment · planned</span>
-                <span class="text-accent group-hover:underline">bench →</span>
+                <span>experiment · <span class="text-accent">live</span></span>
+                <span class="text-accent group-hover:underline">open →</span>
               </p>
             </div>
           </article>
@@ -204,44 +204,25 @@
           <span class="mr-2 text-accent">#</span>
           <span data-scramble="true">lab bench</span>
         </h2>
-        <span class="font-mono text-xs text-faint">no experiment loaded</span>
+        <span class="font-mono text-xs text-faint">preview · eye candy</span>
       </div>
-      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">this is the shared experiment shell. when an experiment is mounted it will own the canvas, the controls and the console below. <span class="text-faint">until then, everything here is a placeholder.</span></p>
+      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">one non-interactive box sorting on a loop, cycling through the algorithms and input arrangements. <span class="text-faint">open the experiment to get the real, hands-on toolbox.</span></p>
 
       <div class="overflow-hidden rounded-xl border border-line bg-surface/90">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-xs text-muted">
           <span>~/labs/algorithms/bench</span>
-          <span class="text-faint">idle</span>
+          <span class="text-faint">auto · cycles</span>
         </div>
-        <div class="bench-grid">
-          <div class="bench-stage">
-            <img src="../assets/previews/algorithms.svg" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-15"/>
-            <div class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-              <span class="font-mono text-sm text-muted">no experiment loaded</span>
-              <span class="mt-2 max-w-[26rem] font-mono text-xs leading-relaxed text-faint">the first experiment will mount here. controls will be enabled when it exists.</span>
-              <span class="mt-5 rounded border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-faint">planned</span>
-            </div>
-          </div>
-          <div class="p-4 font-mono text-xs">
-            <p class="text-faint">controls</p>
-            <div class="mt-3 space-y-2 text-muted">
-              <p class="flex items-center justify-between gap-3 opacity-50" aria-disabled="true"><span>play</span><kbd class="rounded border border-line px-1.5 py-0.5 text-[10px] text-faint">space</kbd></p>
-              <p class="flex items-center justify-between gap-3 opacity-50" aria-disabled="true"><span>step</span><kbd class="rounded border border-line px-1.5 py-0.5 text-[10px] text-faint">→</kbd></p>
-              <p class="flex items-center justify-between gap-3 opacity-50" aria-disabled="true"><span>reset</span><kbd class="rounded border border-line px-1.5 py-0.5 text-[10px] text-faint">r</kbd></p>
-            </div>
-            <p class="mt-6 text-faint">state</p>
-            <div class="mt-2 space-y-1 text-[11px] text-muted">
-              <p><span class="text-accent">step</span> 0</p>
-              <p><span class="text-accent">status</span> idle</p>
-            </div>
-            <p class="mt-6 text-faint">console</p>
-            <div class="mt-2 rounded border border-line bg-bg/60 p-3 text-[11px] leading-relaxed text-muted">
-              <p><span class="text-accent">$</span> awaiting experiment</p>
-              <p class="text-faint">nothing is running.</p>
-            </div>
-          </div>
+        <div class="preview-stage relative bg-bg">
+          <canvas data-sort-preview aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+          <span class="pointer-events-none absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">preview</span>
         </div>
       </div>
+
+      <p class="mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px] text-faint">
+        <span>this box is just a preview.</span>
+        <a href="sorting.html" class="text-accent hover:underline">open the sorting toolbox →</a>
+      </p>
     </section>
 
     <section id="method" aria-labelledby="method-title" class="py-16">
@@ -332,5 +313,9 @@
 
 <script>window.__BASE__="../";</script>
 <script src="../js/site.js" defer></script>
+<script src="../js/lab/shared/ui.js" defer></script>
+<script src="../js/lab/algorithms-lab/sorting.js" defer></script>
+<script src="../js/lab/algorithms-lab/array-editor.js" defer></script>
+<script src="../js/lab/algorithms-lab/preview-cycle.js" defer></script>
 </body>
 </html>
