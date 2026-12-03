@@ -353,29 +353,30 @@ rules out the discarded side. The engine is `algorithms-lab/searching.js` (pure
 
 ## the data structures toolbox
 
-`labs/data-structures.html` mounts `[data-experiment="data-structures"]`. It
-reuses the shell and swaps the subject for a list being changed. Elements are
-rounded tiles you can drag to reorder. Operations:
+`labs/data-structures.html` mounts `[data-experiment="data-structures"]`. The
+subject is a list kept two ways at once, drawn as two towers side by side: the
+array list (insertion order) on the left and the sorted index list on the right.
+A returned element slides horizontally out of its tower and is highlighted.
 
 | group | operations |
 | --- | --- |
-| list | append, insert at, remove |
-| stack | push, pop |
-| queue | enqueue, dequeue |
-| index | index lookup (sort an index list, then binary search it) |
+| list | add (push to the array, then insert into the sorted index), remove (unlink from both) |
+| index | find (binary search the index, then slide the value out of both towers), find min, find max, sort (rewrite the array in index order) |
 
-- **value / index** — steppers set the operand; the index stepper appears for
-  insert-at and remove.
-- **source** — only the relevant function is shown (append never shows remove).
-  The index lookup adds a second row (the sorted index list) and a second source
-  window (build, then search); each step highlights a single line.
+- **value / array index** — steppers set the operand; the array-index stepper
+  appears for remove.
+- **source** — only the relevant function is shown (add / remove show the array
+  function and the index function). The two windows sit at the bottom corners,
+  one left, one right; each step highlights a single line.
+- **drag** — drag a value in the array tower to reorder the list.
 - **playback / speed** — as the other toolboxes (space play/pause, shift+space
   step); a finished operation's result becomes the list the next one builds on.
-- **properties** (right panel) — elements, value, index, comparisons, list
+- **properties** (right panel) — elements, value, index, comparisons, array
   sorted, index sorted, found, finished.
 
 Engine `algorithms-lab/data-structures.js` (pure `run(array, param) -> step[]`),
-with `data-structures-code.js` and `data-structures-properties.js`.
+`data-structures-code.js`, `data-structures-properties.js`, and the reusable
+`tower-editor.js` (stacked horizontal rectangles, one or two towers, slide-out).
 
 ## experiment page background
 

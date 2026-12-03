@@ -84,6 +84,7 @@ js/lab/
     data-structures-code.js the data-structure source listings, per language
     data-structures-properties.js the data-structure property pack
     array-editor.js       canvas bar view + eased tone overlay
+    tower-editor.js       stacked-rectangle towers (1-2 columns) + slide-out
     preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
@@ -152,11 +153,12 @@ element; binary halves the sorted range, ruling out the side that cannot hold
 the target. The probed index lights up, the range left is reported, and the
 source line is highlighted in the same six-language window.
 
-**data structures** - eight operations over a list you can drag to reorder:
-list append / insert-at / remove, stack push / pop, queue enqueue / dequeue, and
-an index lookup that sorts an index list then binary searches it. Only the
-relevant function is shown per operation, with a second row and second source
-window for the index lookup.
+**data structures** - a list kept two ways, drawn as two towers side
+by side: the array list (insertion order) and the sorted index list. Add pushes
+to the array then inserts into the index; remove unlinks from both; find binary
+searches the index then slides the value out of BOTH towers; find min / find max
+read the ends of the index; sort rewrites the array in index order. Only the
+relevant function is shown, in source windows at the bottom-left and bottom-right.
 
 **sorting** — the algorithms lab's first toolbox. Run bubble, selection, insertion, merge, quick or
 heap sort on an array and watch every comparison, swap and shift, with the
