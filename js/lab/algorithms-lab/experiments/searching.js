@@ -32,12 +32,17 @@
   var ORDER = SEARCH.ORDER;
   var KINDS = Lab.sorting.KINDS;
 
-  var SIZES = [8, 12, 16, 20, 24];
+  var SIZES = [
+    { n: 10, label: 'few · 10' },
+    { n: 25, label: 'default · 25' },
+    { n: 50, label: 'more · 50' },
+    { n: 75, label: 'max · 75' },
+  ];
   var REF_N = 12;
   var SPEEDS = [
-    { id: 'slow', label: 'slow', delay: 1100 },
-    { id: 'normal', label: 'normal', delay: 620 },
-    { id: 'fast', label: 'fast', delay: 260 },
+    { id: 'slow', label: 'slow', delay: 720 },
+    { id: 'normal', label: 'normal', delay: 360 },
+    { id: 'fast', label: 'fast', delay: 150 },
   ];
 
   var ALGO_KEYS = {};
@@ -70,8 +75,8 @@
   }
 
   function shell() {
-    var sizeOptions = SIZES.map(function (n) {
-      return '<option value="' + n + '"' + (n === 12 ? ' selected' : '') + '>' + n + ' elements</option>';
+    var sizeOptions = SIZES.map(function (s) {
+      return '<option value="' + s.n + '"' + (s.n === 25 ? ' selected' : '') + '>' + esc(s.label) + '</option>';
     }).join('');
     var speedOptions = SPEEDS.map(function (s) {
       return '<option value="' + s.id + '"' + (s.id === 'normal' ? ' selected' : '') + '>' + esc(s.label) + '</option>';
@@ -122,7 +127,7 @@
         /* ---- centre: array ---- */
         '<div class="exp-center">' +
           '<div class="exp-stage">' +
-            '<canvas data-canvas tabindex="0" aria-label="searching canvas. 1 to 2 pick an algorithm, space plays, right arrow steps, r resets, s regenerates. use the target controls to change the value being looked for."></canvas>' +
+            '<canvas data-canvas tabindex="0" aria-label="searching canvas. 1 to 2 pick an algorithm, space plays, right arrow steps, r resets, s regenerates. use the target controls to change the value being looked for. drag a box to reorder the elements."></canvas>' +
             '<div class="exp-hud">' +
               '<span data-hud-mode>linear</span>' +
               '<span data-hud-hint>press play to search</span>' +
@@ -189,7 +194,7 @@
 
     var algo = 'linear';
     var kind = 'random';
-    var n = 12;
+    var n = 25;
     var lang = 'csharp';
     var codeOn = true;
     var baseArray = Lab.sorting.makeArray(kind, n);
@@ -207,7 +212,9 @@
 
     var editor = Lab.arrayEditor.mount(canvas, {
       values: baseArray,
-      interactive: false,
+      mode: 'box',
+      interactive: true,
+      onReorder: onReorder,
     });
 
     /* ---------------- panels collapse ---------------- */
@@ -282,7 +289,7 @@
       if (focusBars) {
         hudHint.textContent = 'property focus · click it again to release';
       } else if (!step || index <= 0) {
-        hudHint.textContent = 'find ' + target + ' · ' + def.hint;
+        hudHint.textContent = 'find ' + target + ' · ' + def.hint + ' · drag boxes to reorder';
       } else if (step.done) {
         hudHint.textContent = step.found != null
           ? 'found ' + target + ' at ' + step.found + ' · ' + step.comparisons + ' comparisons'
@@ -360,6 +367,17 @@
       renderCode();
     }
 
+    /* a drag dropped the boxes in a new order: adopt it as the new input and
+       restart the search from the top */
+    function onReorder(values) {
+      baseArray = values.slice();
+      focusBars = null;
+      panel.focus(null);
+      setHudFocus('');
+      stop();
+      rebuild(false);
+    }
+
     function regenerate(reveal) {
       baseArray = Lab.sorting.makeArray(kind, n);
       target = SEARCH.makeTarget(baseArray, 'present');
@@ -374,7 +392,7 @@
 
     function stepDelay() {
       var base = (SPEEDS.filter(function (s) { return s.id === speed; })[0] || SPEEDS[1]).delay;
-      return clamp(base * (REF_N / Math.max(1, n)), 90, 2600);
+      return clamp(base * (REF_N / Math.max(1, n)), 28, 3200);
     }
 
     function play() {
@@ -502,7 +520,7 @@
     langEl.addEventListener('change', function () { setLang(langEl.value); });
 
     sizeEl.addEventListener('change', function () {
-      n = Number(sizeEl.value) || 12;
+      n = Number(sizeEl.value) || 25;
       regenerate(true);
       renderCode();
     });
