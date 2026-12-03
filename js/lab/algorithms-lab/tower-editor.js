@@ -1,21 +1,22 @@
 /*
  * Lab tower editor — a reusable canvas view of one or two "towers".
  *
- * A tower is a list drawn as a stack of horizontal rectangles (one per value),
- * top to bottom. Two towers sit side by side (e.g. the array list on the left
- * and the sorted index list on the right). An element can be slid horizontally
- * out of its tower and highlighted (a "return" / "found" emphasis).
+ * A tower is a list drawn as a vertical stack of small rounded squares (one per
+ * value). Two towers sit side by side with a clear gap (e.g. the object list on
+ * the left and the sorted index list on the right), each with a bright heading
+ * right above it. The group is centred vertically. An element can be slid
+ * horizontally out of its tower and highlighted (a "return" / "found").
  *
  *   var ed = Lab.towerEditor.mount(canvas, {
  *     columns: 2, interactive: true,
- *     labels: ['array', 'index'],
+ *     labels: ['object list', 'index list'],
  *     onReorder: function (values) {}   // column 0 reordered by dragging
  *   });
  *   ed.setTowers([{ values: [...] }, { values: [...] }]);
  *   ed.setTones(0, { 2: { tone: 'probe' } });
  *   ed.setSlideOut(0, { 2: { dir: 'left' } });
  *
- * Change-driven: rectangles ease to new values, a slid-out element eases out and
+ * Change-driven: squares ease to new values, a slid-out square eases out and
  * back, and an idle stage holds a still frame.
  */
 (function () {
@@ -74,7 +75,7 @@
     var towers = [{ values: [], label: '' }, { values: [], label: '' }];
     var tones = [{}, {}];
     var slideOut = [{}, {}];
-    var anim = [{}, {}];          /* col -> pos -> { on, tone, born, off } */
+    var anim = [{}, {}];          /* col -> pos -> { on, tone, born, off, py } */
     var drag = null;              /* { index, pointerY, startY, moved, targetIndex } */
     var hover = null;             /* { col, pos } */
     var revealAt = 0;
@@ -89,24 +90,24 @@
     }
 
     function layout(w, h) {
-      var pad = 16, headerH = 18, gap = 4, colGap = 26;
+      var pad = 16, headerH = 24, sqGap = 6;
       var availW = Math.max(1, w - pad * 2);
       var availH = Math.max(1, h - pad * 2 - headerH);
-      var colW = columns === 2 ? (availW - colGap) / 2 : availW;
       var maxRows = 1;
       for (var c = 0; c < columns; c++) maxRows = Math.max(maxRows, towers[c].values.length);
-      var rowH = clamp((availH - (maxRows - 1) * gap) / maxRows, 10, 60);
-      var colX = [];
-      for (var c2 = 0; c2 < columns; c2++) colX.push(pad + c2 * (colW + colGap));
-      return { pad: pad, headerH: headerH, gap: gap, colW: colW, rowH: rowH, colX: colX, top: pad + headerH, w: w, h: h };
+      /* small rounded squares: narrow (about a tenth of the width) and capped so
+         a tall tower still fits with its gaps */
+      var box = clamp(Math.min((availH - (maxRows - 1) * sqGap) / maxRows, w * 0.11), 16, 72);
+      var centers = columns === 2 ? [w * 0.30, w * 0.70] : [w * 0.5];
+      var stackH = maxRows * box + (maxRows - 1) * sqGap;
+      var top = pad + headerH + Math.max(0, (availH - stackH) / 2);  /* centred group */
+      return { pad: pad, headerH: headerH, sqGap: sqGap, box: box, centers: centers, stackH: stackH, top: top, w: w, h: h };
     }
 
     function setTowers(next) {
       var fresh = [{ values: [], label: '' }, { values: [], label: '' }];
       (next || []).forEach(function (t, i) { if (i < 2) fresh[i] = { values: (t.values || []).slice(), label: t.label || labels[i] || '' }; });
       for (var c = 0; c < columns; c++) if (!fresh[c].label) fresh[c].label = labels[c] || '';
-      /* keep the easing state for a column whose length is unchanged, so
-         per-step updates glide instead of snapping */
       for (var c2 = 0; c2 < columns; c2++) {
         if (!(fresh[c2].values.length === towers[c2].values.length && anim[c2] && Object.keys(anim[c2]).length)) anim[c2] = {};
       }
@@ -129,6 +130,12 @@
       ctx.restore();
     }
 
+    function colTop(L, c) {
+      var n = towers[c].values.length;
+      var colStackH = n * L.box + (n - 1) * L.sqGap;
+      return L.top + (L.stackH - colStackH) / 2;
+    }
+
     function draw(ctx, w, h, now, dt) {
       var pal = Lab.ui.palette();
       var quiet = Lab.ui.reduced();
@@ -139,44 +146,44 @@
 
       var revealT = revealAt ? clamp((now - revealAt) / 620, 0, 1) : 1;
 
-      /* drag target row for column 0 */
       var dragTarget = null;
       if (drag) {
         var n0 = towers[0].values.length;
-        var ni = clamp(Math.round((drag.pointerY - L.top - L.rowH / 2) / (L.rowH + L.gap)), 0, n0 - 1);
+        var top0 = colTop(L, 0);
+        var ni = clamp(Math.round((drag.pointerY - top0 - L.box / 2) / (L.box + L.sqGap)), 0, n0 - 1);
         drag.targetIndex = ni;
         dragTarget = { index: drag.index, ni: ni };
       }
 
       for (var c = 0; c < columns; c++) {
-        var colX = L.colX[c];
+        var cx = L.centers[c];
         var values = towers[c].values;
         var n = values.length;
+        var top = colTop(L, c);
 
-        /* column label */
+        /* bright heading right above the tower */
         if (towers[c].label) {
           ctx.save();
-          ctx.globalAlpha = 0.6; ctx.fillStyle = pal.faint;
-          ctx.font = '9px "JetBrains Mono", ui-monospace, monospace';
-          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-          ctx.fillText(towers[c].label.toUpperCase(), colX, L.pad + 10);
+          ctx.globalAlpha = 0.92; ctx.fillStyle = pal.accent;
+          ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+          ctx.fillText(towers[c].label.toUpperCase(), cx, top - 8);
           ctx.restore();
         }
 
         for (var i = 0; i < n; i++) {
-          var baseY = L.top + i * (L.rowH + L.gap);
-          var offGoal = 0, offSpeed = 16;
+          var baseY = top + i * (L.box + L.sqGap);
+          var offGoal = 0;
           var so = slideOut[c][i];
-          if (so) offGoal = (so.dir === 'left' ? -1 : 1) * (L.colW * 0.62);
+          if (so) offGoal = (so.dir === 'left' ? -1 : 1) * (L.box * 1.5);
           var e = entry(c, i);
           e.off = approach(e.off, offGoal, 14, step);
 
-          /* drag: the grabbed row follows the pointer, the rows it passes slide */
           var yGoal = baseY, ySpeed = 16;
           if (dragTarget && c === 0) {
-            if (i === dragTarget.index) { yGoal = drag.pointerY - L.rowH / 2; ySpeed = 26; }
-            else if (dragTarget.index < dragTarget.ni && i > dragTarget.index && i <= dragTarget.ni) yGoal = baseY - (L.rowH + L.gap);
-            else if (dragTarget.index > dragTarget.ni && i < dragTarget.index && i >= dragTarget.ni) yGoal = baseY + (L.rowH + L.gap);
+            if (i === dragTarget.index) { yGoal = drag.pointerY - L.box / 2; ySpeed = 26; }
+            else if (dragTarget.index < dragTarget.ni && i > dragTarget.index && i <= dragTarget.ni) yGoal = baseY - (L.box + L.sqGap);
+            else if (dragTarget.index > dragTarget.ni && i < dragTarget.index && i >= dragTarget.ni) yGoal = baseY + (L.box + L.sqGap);
           }
           if (e.py == null) e.py = yGoal;
           e.py = approach(e.py, yGoal, ySpeed, step);
@@ -198,14 +205,11 @@
           var delay = clamp(i * 0.02, 0, 0.4);
           var rt = quiet ? 1 : clamp((revealT - delay) / (1 - delay || 1), 0, 1);
           if (!quiet && rt < 1) dirty = true;
-          var scale = 0.5 + 0.5 * Lab.ui.easeOutCubic(rt);
+          var scale = (0.5 + 0.5 * Lab.ui.easeOutCubic(rt)) * (1 + bloom * 0.06 + (isDragged ? 0.05 : 0));
 
-          var x = colX + e.off;
-          var y = e.py;
-          var rw = L.colW * scale;
-          var rh = (L.rowH - L.gap) * scale;
-          var rx = x + (L.colW - rw) / 2;
-          var ry = y + ((L.rowH - L.gap) - rh) / 2;
+          var side = L.box * scale;
+          var x = cx - side / 2 + e.off;
+          var y = e.py + (L.box - side) / 2;
 
           ctx.save();
           if ((style.glow && mix > 0.02) || isDragged || (so && e.off !== 0)) {
@@ -215,31 +219,31 @@
           ctx.fillStyle = mix > 0.02 ? blend(pal.surface2, style.fill, mix) : pal.surface2;
           ctx.strokeStyle = isDragged ? pal.accent : (mix > 0.02 ? blend(pal.line, style.stroke, mix) : pal.line);
           ctx.lineWidth = (isDragged ? 2 : 1) + (style.weight - 1) * mix;
-          roundRect(ctx, rx, ry, Math.max(2, rw), Math.max(2, rh), Math.min(5, rh / 2));
+          roundRect(ctx, x, y, Math.max(3, side), Math.max(3, side), Math.min(side * 0.3, 10));
           ctx.fill(); ctx.stroke();
           ctx.restore();
 
           /* value */
-          var fs = clamp((L.rowH - L.gap) * 0.42, 7, 13);
+          var fs = clamp(side * 0.4, 6, 13);
           ctx.save();
           ctx.globalAlpha = quiet ? 1 : clamp(rt * 1.2, 0, 1);
           ctx.fillStyle = (mix > 0.5 || isDragged) ? (isDragged ? pal.accent : style.text) : pal.muted;
           ctx.font = '600 ' + fs.toFixed(1) + 'px "JetBrains Mono", ui-monospace, monospace';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(String(values[i]), rx + rw / 2, ry + rh / 2 + 0.5);
+          ctx.fillText(String(values[i]), x + side / 2, y + side / 2 + 0.5);
           ctx.restore();
         }
       }
 
       /* drop marker for column 0 */
       if (dragTarget && dragTarget.ni !== dragTarget.index) {
-        var my = L.top + dragTarget.ni * (L.rowH + L.gap) + (L.rowH - L.gap) / 2;
+        var my = colTop(L, 0) + dragTarget.ni * (L.box + L.sqGap) + L.box / 2;
         ctx.save();
         ctx.globalAlpha = 0.55; ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.4;
         ctx.setLineDash([4, 5]); ctx.lineDashOffset = -(now / 60) % 9;
         ctx.beginPath();
-        ctx.moveTo(L.colX[0] - 4, my);
-        ctx.lineTo(L.colX[0] + L.colW + 4, my);
+        ctx.moveTo(L.centers[0] - L.box / 2 - 6, my);
+        ctx.lineTo(L.centers[0] + L.box / 2 + 6, my);
         ctx.stroke();
         ctx.restore();
       }
@@ -259,11 +263,13 @@
       var r = canvas.getBoundingClientRect();
       var L = layout(r.width, r.height);
       for (var c = 0; c < columns; c++) {
-        if (px < L.colX[c] - 3 || px > L.colX[c] + L.colW + 3) continue;
+        var cx = L.centers[c];
+        if (px < cx - L.box / 2 - 5 || px > cx + L.box / 2 + 5) continue;
+        var top = colTop(L, c);
         var n = towers[c].values.length;
         for (var i = 0; i < n; i++) {
-          var y = L.top + i * (L.rowH + L.gap);
-          if (py >= y - 2 && py <= y + L.rowH) return { col: c, pos: i };
+          var y = top + i * (L.box + L.sqGap);
+          if (py >= y - 3 && py <= y + L.box + 3) return { col: c, pos: i };
         }
       }
       return null;

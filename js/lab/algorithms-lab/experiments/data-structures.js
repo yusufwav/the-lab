@@ -138,7 +138,7 @@
     var focusBars = null;
 
     var panel = Lab.ui.propertyPanel(propsEl, { onFocus: function (id) { applyFocus(id); } });
-    var editor = Lab.towerEditor.mount(canvas, { columns: 2, interactive: true, labels: ['array', 'index'], onReorder: onReorder });
+    var editor = Lab.towerEditor.mount(canvas, { columns: 2, interactive: true, labels: ['object list', 'index list'], onReorder: onReorder });
 
     /* panels collapse */
     function isDrawerMode() { return !!(window.matchMedia && window.matchMedia('(max-width: 71.99rem)').matches); }
@@ -213,12 +213,12 @@
       var arr = st ? st.array : baseArray;
       var idxVals = (st ? st.indexList : DS.argsort(baseArray)).map(function (i) { return arr[i]; });
       if (focusBars) {
-        editor.setTowers([{ values: arr, label: 'array' }, { values: idxVals, label: 'index' }]);
+        editor.setTowers([{ values: arr, label: 'object list' }, { values: idxVals, label: 'index list' }]);
         editor.setTones(0, focusBars.array || {});
         editor.setTones(1, focusBars.index || {});
         editor.setSlideOut(0, {}); editor.setSlideOut(1, {});
       } else {
-        editor.setTowers([{ values: arr, label: 'array' }, { values: idxVals, label: 'index' }]);
+        editor.setTowers([{ values: arr, label: 'object list' }, { values: idxVals, label: 'index list' }]);
         editor.setTones(0, ov.array);
         editor.setTones(1, ov.index);
         editor.setSlideOut(0, ov.slideArray);
