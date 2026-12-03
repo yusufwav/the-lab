@@ -108,6 +108,9 @@
     var selection = null;
     var hover = null;
     var hoverPill = '';
+    var hoverPillEdge = null;
+    var pillAnim = new Map();
+    var edgeFlip = new Map();
     var connectFrom = null;
     var dragging = null;
     var dragMoved = false;
@@ -175,6 +178,8 @@
         var id = key.slice(2);
         if (key.charAt(0) === 'n' ? !liveV.has(id) : !liveE.has(id)) overlayAnim.delete(key);
       });
+      pillAnim.forEach(function (_, id) { if (!liveE.has(id)) pillAnim.delete(id); });
+      edgeFlip.forEach(function (_, id) { if (!liveE.has(id)) edgeFlip.delete(id); });
     }
 
     function markBorn(id) {
@@ -358,6 +363,7 @@
       var next = (edge.dir === 'uv' && edge.rev) ? 'forward' : 'reverse';
       pushSnapshot();
       graph.setDirection(id, next);
+      edgeFlip.set(id, performance.now());
       selection = { type: 'edge', id: id };
       emitChange('direction', { edge: edge });
       emitSelect();
@@ -462,7 +468,7 @@
 
     /* the weight pill, in CSS pixels, for hover + hit testing */
     function weightPill(edge) {
-      if (!(showWeights || edge.weight > 1)) return null;
+      if (!showWeights) return null;
       var size = stage.size();
       var box = view(size.w, size.h);
       var u = graph.vertex(edge.u), v = graph.vertex(edge.v);
@@ -480,9 +486,11 @@
       for (var i = 0; i < graph.edges.length; i++) {
         var p = weightPill(graph.edges[i]);
         if (!p) continue;
-        if (px < p.mx - p.pw / 2 - 4 || px > p.mx + p.pw / 2 + 4) continue;
-        if (py >= p.my - p.ph / 2 - 12 && py <= p.my - p.ph / 2 - 1) return { id: p.id, delta: 1 };
-        if (py >= p.my + p.ph / 2 + 1 && py <= p.my + p.ph / 2 + 12) return { id: p.id, delta: -1 };
+        var scale = 1 + 2 * (pillAnim.get(p.id) || 0);
+        var hw = p.pw * scale / 2 + 2, hh = p.ph * scale / 2;
+        if (px < p.mx - hw || px > p.mx + hw) continue;
+        if (py >= p.my - hh - 12 && py <= p.my - hh - 2) return { id: p.id, delta: 1 };
+        if (py >= p.my + hh + 2 && py <= p.my + hh + 12) return { id: p.id, delta: -1 };
       }
       return null;
     }
@@ -598,9 +606,14 @@
       var after = hit ? hit.type + ':' + hit.id : '';
       hover = hit;
       updateCursor();
-      var wh = weightHit(point.x, point.y);
-      var pillKey = wh ? wh.id + ':' + wh.delta : '';
-      if (pillKey !== hoverPill) { hoverPill = pillKey; requestRender(); }
+      var hp = null;
+      for (var pi = 0; pi < graph.edges.length; pi++) {
+        var pp = weightPill(graph.edges[pi]);
+        if (!pp) continue;
+        var hw = pp.pw * 1.5 + 4, hh = pp.ph * 1.5 + 14;
+        if (point.x > pp.mx - hw && point.x < pp.mx + hw && point.y > pp.my - hh && point.y < pp.my + hh) { hp = pp.id; break; }
+      }
+      if (hp !== hoverPillEdge) { hoverPillEdge = hp; requestRender(); }
       if (before !== after || connectFrom) requestRender();
     }
 
@@ -791,11 +804,18 @@
         ctx.stroke();
         ctx.restore();
 
-        /* direction arrowhead near the head vertex */
+        /* direction arrowhead near the head vertex; swings round when flipped */
         if (edge.dir === 'uv' && draw > 0.6 && ea.dim < 0.5) {
           var ang = Math.atan2(v.y - u.y, v.x - u.x);
           var rr = nodeRadius(w, h) + 5;
-          drawArrow(ctx, v.x - Math.cos(ang) * rr, v.y - Math.sin(ang) * rr, ang, 7, color, clamp(alpha, 0, 1));
+          var fa = 1;
+          var flipStart = edgeFlip.get(edge.id);
+          if (flipStart) {
+            var ft = clamp((now - flipStart) / 340, 0, 1);
+            fa = Lab.ui.easeInOutCubic(ft);
+            if (ft >= 1) edgeFlip.delete(edge.id); else dirty = true;
+          }
+          drawArrow(ctx, v.x - Math.cos(ang) * rr, v.y - Math.sin(ang) * rr, ang - Math.PI * (1 - fa), 7, color, clamp(alpha, 0, 1));
         }
 
         /* flowing dash on focused edges */
@@ -826,40 +846,48 @@
           ctx.restore();
         }
 
-        if ((showWeights || edge.weight > 1) && ea.dim < 0.5 && draw > 0.6) {
+        if (showWeights && ea.dim < 0.5 && draw > 0.6) {
           var mx = u.x + (v.x - u.x) * 0.5;
           var my = u.y + (v.y - u.y) * 0.5;
           var text = String(edge.weight);
           ctx.save();
           ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
-          var textWidth = ctx.measureText(text).width;
-          var pillWidth = textWidth + 10;
-          var pillHeight = 16;
+          var baseW = ctx.measureText(text).width + 10;
+          var baseH = 16;
+          var paT = (hoverPillEdge === edge.id) ? 1 : 0;
+          var pa = approach(pillAnim.get(edge.id) || 0, paT, 16, step);
+          if (paT > 0 || pa > 0.001) { pillAnim.set(edge.id, pa); if (Math.abs(pa - paT) > 0.001) dirty = true; }
+          var scale = 1 + 2 * pa;
+          var pillWidth = baseW * scale;
+          var pillHeight = baseH * scale;
+          var hot = pa > 0.02;
           ctx.globalAlpha = clamp((0.9 + emphasis * 0.1) * (1 - ea.dim * 0.8), 0, 1) * draw;
-          ctx.fillStyle = pal.bg;
-          ctx.strokeStyle = emphasis > 0.02 ? color : pal.line;
-          ctx.lineWidth = 1;
-          roundRect(ctx, mx - pillWidth / 2, my - pillHeight / 2, pillWidth, pillHeight, 4);
+          if (hot && !quiet) { ctx.shadowColor = pal.accent; ctx.shadowBlur = 14 * pa; }
+          ctx.fillStyle = hot ? pal.surface2 : pal.bg;
+          ctx.strokeStyle = hot ? pal.accent : (emphasis > 0.02 ? color : pal.line);
+          ctx.lineWidth = hot ? 1.6 : 1;
+          roundRect(ctx, mx - pillWidth / 2, my - pillHeight / 2, pillWidth, pillHeight, 4 * Math.min(scale, 2));
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = emphasis > 0.02 ? color : pal.muted;
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = hot ? pal.fg : (emphasis > 0.02 ? color : pal.muted);
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(text, mx, my + 0.5);
-          if (!quiet && pointer.inside &&
-              pointer.x > mx - pillWidth / 2 - 4 && pointer.x < mx + pillWidth / 2 + 4 &&
-              pointer.y > my - pillHeight / 2 - 12 && pointer.y < my + pillHeight / 2 + 12) {
-            ctx.fillStyle = emphasis > 0.02 ? color : pal.muted;
+          if (hot && !quiet) {
+            var topY = my - pillHeight / 2;
+            var botY = my + pillHeight / 2;
+            ctx.fillStyle = pal.accent;
             ctx.beginPath();
-            ctx.moveTo(mx, my - pillHeight / 2 - 11);
-            ctx.lineTo(mx - 4, my - pillHeight / 2 - 4);
-            ctx.lineTo(mx + 4, my - pillHeight / 2 - 4);
+            ctx.moveTo(mx, topY - 11);
+            ctx.lineTo(mx - 5, topY - 2);
+            ctx.lineTo(mx + 5, topY - 2);
             ctx.closePath();
             ctx.fill();
             ctx.beginPath();
-            ctx.moveTo(mx, my + pillHeight / 2 + 11);
-            ctx.lineTo(mx - 4, my + pillHeight / 2 + 4);
-            ctx.lineTo(mx + 4, my + pillHeight / 2 + 4);
+            ctx.moveTo(mx, botY + 11);
+            ctx.lineTo(mx - 5, botY + 2);
+            ctx.lineTo(mx + 5, botY + 2);
             ctx.closePath();
             ctx.fill();
           }
