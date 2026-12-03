@@ -491,9 +491,11 @@
 
 .exp-main {
   position: relative; z-index: 1;
-  height: calc(100vh - 3rem);
-  height: calc(100dvh - 3rem);
-  min-height: min(420px, calc(100dvh - 3rem));
+  /* the header is 3rem + its 1px bottom border, so subtract 3rem + 1px to
+     sit flush with the viewport and never raise a page scrollbar */
+  height: calc(100vh - 3rem - 1px);
+  height: calc(100dvh - 3rem - 1px);
+  min-height: min(420px, calc(100dvh - 3rem - 1px));
   display: flex;
   box-sizing: border-box;
   /* a visible frame of ocean around the workbench */
