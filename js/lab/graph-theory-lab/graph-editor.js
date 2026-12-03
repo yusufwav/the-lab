@@ -107,6 +107,7 @@
     var mode = MODES.indexOf(opts.mode) >= 0 ? opts.mode : 'select';
     var selection = null;
     var hover = null;
+    var hoverPill = '';
     var connectFrom = null;
     var dragging = null;
     var dragMoved = false;
@@ -353,7 +354,8 @@
     function cycleDirection(id) {
       var edge = graph.edge(id);
       if (!edge) return;
-      var next = !edge.dir ? 'forward' : (edge.rev ? 'none' : 'reverse');
+      /* alternate the arc, never remove it: forward <-> reverse */
+      var next = (edge.dir === 'uv' && edge.rev) ? 'forward' : 'reverse';
       pushSnapshot();
       graph.setDirection(id, next);
       selection = { type: 'edge', id: id };
@@ -411,6 +413,7 @@
       var settings = options || {};
       if (settings.history !== false) pushSnapshot();
       graph = next instanceof G.Graph ? next : new G.Graph(next);
+      if (directionMode) graph.edges.forEach(function (e) { if (!e.dir) graph.setDirection(e.id, 'forward'); });
       selection = null;
       connectFrom = null;
       dragging = null;
@@ -457,6 +460,33 @@
       return bestEdge;
     }
 
+    /* the weight pill, in CSS pixels, for hover + hit testing */
+    function weightPill(edge) {
+      if (!(showWeights || edge.weight > 1)) return null;
+      var size = stage.size();
+      var box = view(size.w, size.h);
+      var u = graph.vertex(edge.u), v = graph.vertex(edge.v);
+      if (!u || !v) return null;
+      var a = screenPoint(u, box), b = screenPoint(v, box);
+      var mx = a.x + (b.x - a.x) * 0.5, my = a.y + (b.y - a.y) * 0.5;
+      var mctx = canvas.getContext('2d');
+      mctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+      var pw = mctx.measureText(String(edge.weight)).width + 10;
+      return { id: edge.id, mx: mx, my: my, pw: pw, ph: 16 };
+    }
+
+    /* up/down arrow zones above and below a weight pill */
+    function weightHit(px, py) {
+      for (var i = 0; i < graph.edges.length; i++) {
+        var p = weightPill(graph.edges[i]);
+        if (!p) continue;
+        if (px < p.mx - p.pw / 2 - 4 || px > p.mx + p.pw / 2 + 4) continue;
+        if (py >= p.my - p.ph / 2 - 12 && py <= p.my - p.ph / 2 - 1) return { id: p.id, delta: 1 };
+        if (py >= p.my + p.ph / 2 + 1 && py <= p.my + p.ph / 2 + 12) return { id: p.id, delta: -1 };
+      }
+      return null;
+    }
+
     /* ---------------- pointer ---------------- */
 
     function updateCursor() {
@@ -479,6 +509,14 @@
       try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
 
       var point = stage.local(event);
+
+      var wh = weightHit(point.x, point.y);
+      if (wh) {
+        var wEdge = graph.edge(wh.id);
+        if (wEdge) setEdgeWeight(wEdge.id, wEdge.weight + wh.delta);
+        return;
+      }
+
       var hit = hitTest(point.x, point.y);
 
       if (directionMode && hit && hit.type === 'edge') {
@@ -560,6 +598,9 @@
       var after = hit ? hit.type + ':' + hit.id : '';
       hover = hit;
       updateCursor();
+      var wh = weightHit(point.x, point.y);
+      var pillKey = wh ? wh.id + ':' + wh.delta : '';
+      if (pillKey !== hoverPill) { hoverPill = pillKey; requestRender(); }
       if (before !== after || connectFrom) requestRender();
     }
 
@@ -590,12 +631,7 @@
     }
 
     function onDoubleClick(event) {
-      var point = stage.local(event);
-      var hit = hitTest(point.x, point.y);
-      if (hit && hit.type === 'edge') {
-        var edge = graph.edge(hit.id);
-        if (edge) setEdgeWeight(edge.id, edge.weight >= 9 ? 1 : edge.weight + 1);
-      }
+      /* weight is changed from the weight-box arrows, not by double-clicking */
     }
 
     function onContextMenu(event) {
@@ -810,6 +846,23 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(text, mx, my + 0.5);
+          if (!quiet && pointer.inside &&
+              pointer.x > mx - pillWidth / 2 - 4 && pointer.x < mx + pillWidth / 2 + 4 &&
+              pointer.y > my - pillHeight / 2 - 12 && pointer.y < my + pillHeight / 2 + 12) {
+            ctx.fillStyle = emphasis > 0.02 ? color : pal.muted;
+            ctx.beginPath();
+            ctx.moveTo(mx, my - pillHeight / 2 - 11);
+            ctx.lineTo(mx - 4, my - pillHeight / 2 - 4);
+            ctx.lineTo(mx + 4, my - pillHeight / 2 - 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(mx, my + pillHeight / 2 + 11);
+            ctx.lineTo(mx - 4, my + pillHeight / 2 + 4);
+            ctx.lineTo(mx + 4, my + pillHeight / 2 + 4);
+            ctx.closePath();
+            ctx.fill();
+          }
           ctx.restore();
         }
       });
@@ -1176,7 +1229,16 @@
       setShowWeights: function (on) { showWeights = !!on; requestRender(); },
       setShowDegrees: function (on) { showDegrees = !!on; requestRender(); },
       setGrid: function (on) { gridOn = !!on; requestRender(); },
-      setDirectionMode: function (on) { directionMode = !!on; updateCursor(); requestRender(); },
+      setDirectionMode: function (on) {
+        directionMode = !!on;
+        if (directionMode) {
+          graph.edges.forEach(function (e) { if (!e.dir) graph.setDirection(e.id, 'forward'); });
+        } else {
+          graph.edges.forEach(function (e) { if (e.dir) graph.setDirection(e.id, 'none'); });
+        }
+        updateCursor();
+        requestRender();
+      },
       isDirectionMode: function () { return directionMode; },
       cycleDirection: cycleDirection,
       isGrid: function () { return gridOn; },

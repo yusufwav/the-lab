@@ -120,15 +120,24 @@
     setDirection(id, dir) {
       const edge = this._e.get(id);
       if (!edge) return null;
+      /* idempotent on the rev flag, so forward always restores the stored
+         orientation and reverse always flips it, no matter the history */
       if (dir === 'reverse') {
-        const swap = edge.u;
-        edge.u = edge.v;
-        edge.v = swap;
+        if (!edge.rev) {
+          const swap = edge.u;
+          edge.u = edge.v;
+          edge.v = swap;
+          edge.rev = true;
+        }
         edge.dir = 'uv';
-        edge.rev = true;
       } else if (dir === 'forward') {
+        if (edge.rev) {
+          const swap = edge.u;
+          edge.u = edge.v;
+          edge.v = swap;
+          edge.rev = false;
+        }
         edge.dir = 'uv';
-        edge.rev = false;
       } else {
         edge.dir = null;
         edge.rev = false;
