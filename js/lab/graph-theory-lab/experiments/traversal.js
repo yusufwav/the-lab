@@ -104,6 +104,7 @@
             '<div class="exp-tools-col">' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="weights" aria-pressed="false"><span class="exp-tool-label">weights</span></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="badges" aria-pressed="true"><span class="exp-tool-label">badges</span></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="direction" aria-pressed="false"><span class="exp-tool-label">direction</span></button>' +
             '</div>' +
             '<p class="exp-group-label">preset</p>' +
             '<select class="exp-select-full" data-preset aria-label="load a preset graph">' + options + '</select>' +
@@ -179,6 +180,7 @@
     var speed = 'normal';
     var weightsOn = false;
     var badgesOn = true;
+    var directionOn = false;
     var focusedColours = null;
     var focusedConflict = false;
 
@@ -282,7 +284,9 @@
     function renderHud() {
       var algoDef = ALGOS[algo];
       hudMode.textContent = algoDef.short;
-      if (picking()) {
+      if (directionOn && !playing && index <= 0 && !picking()) {
+        hudHint.textContent = 'click an edge to flip its direction';
+      } else if (picking()) {
         hudHint.textContent = pickMode === 'target'
           ? 'click a vertex for the end'
           : 'click a vertex for the start';
@@ -471,6 +475,14 @@
       if (weightsBtn) weightsBtn.setAttribute('aria-pressed', String(weightsOn));
     }
 
+    function setDirection(on) {
+      directionOn = !!on;
+      editor.setDirectionMode(directionOn);
+      var b = root.querySelector('[data-toggle="direction"]');
+      if (b) b.setAttribute('aria-pressed', String(directionOn));
+      renderHud();
+    }
+
     function updateStats() {
       var graph = editor.graph();
       statN.textContent = graph.order;
@@ -549,6 +561,8 @@
           badgesOn = !badgesOn;
           toggle.setAttribute('aria-pressed', String(badgesOn));
           apply();
+        } else if (which === 'direction') {
+          setDirection(!directionOn);
         }
         return;
       }

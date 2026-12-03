@@ -106,7 +106,9 @@
             '<select class="exp-select-full" data-speed aria-label="playback speed">' + speedOptions + '</select>' +
             '<p class="exp-group-label">view</p>' +
             '<div class="exp-tools-col">' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="weights" aria-pressed="false"><span class="exp-tool-label">weights</span></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="badges" aria-pressed="true"><span class="exp-tool-label">degrees</span></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="direction" aria-pressed="false"><span class="exp-tool-label">direction</span></button>' +
             '</div>' +
             '<p class="exp-group-label">preset</p>' +
             '<select class="exp-select-full" data-preset aria-label="load a preset graph">' + options + '</select>' +
@@ -178,6 +180,8 @@
     var timer = 0;
     var speed = 'normal';
     var badgesOn = true;
+    var weightsOn = false;
+    var directionOn = false;
     var lastChecks = [];
 
     var editor = Lab.graphEditor.mount(canvas, {
@@ -265,7 +269,9 @@
       var def = THEOREMS[theorem];
       hudMode.textContent = def.short;
       var step = currentStep();
-      if (picking()) {
+      if (directionOn && !playing && index <= 0 && !picking()) {
+        hudHint.textContent = 'click an edge to flip its direction';
+      } else if (picking()) {
         hudHint.textContent = pickMode === 'target' ? 'click a vertex for the end' : 'click a vertex for the start';
       } else if (index <= 0 || !step) {
         hudHint.textContent = def.hint;
@@ -413,6 +419,21 @@
       apply();
     }
 
+    function setWeights(on) {
+      weightsOn = !!on;
+      editor.setShowWeights(weightsOn);
+      var b = root.querySelector('[data-toggle="weights"]');
+      if (b) b.setAttribute('aria-pressed', String(weightsOn));
+    }
+
+    function setDirection(on) {
+      directionOn = !!on;
+      editor.setDirectionMode(directionOn);
+      var b = root.querySelector('[data-toggle="direction"]');
+      if (b) b.setAttribute('aria-pressed', String(directionOn));
+      renderHud();
+    }
+
     function updateStats() {
       var graph = editor.graph();
       statN.textContent = graph.order;
@@ -477,6 +498,10 @@
         var which = toggle.getAttribute('data-toggle');
         if (which === 'badges') {
           setBadges(!badgesOn);
+        } else if (which === 'weights') {
+          setWeights(!weightsOn);
+        } else if (which === 'direction') {
+          setDirection(!directionOn);
         }
         return;
       }

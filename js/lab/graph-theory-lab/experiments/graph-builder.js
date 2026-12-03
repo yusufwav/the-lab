@@ -71,6 +71,7 @@
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="grid" aria-pressed="false"><span class="exp-tool-label">grid snap</span></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="weights" aria-pressed="false"><span class="exp-tool-label">weights</span></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="degrees" aria-pressed="false"><span class="exp-tool-label">degrees</span></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="direction" aria-pressed="false"><span class="exp-tool-label">direction</span></button>' +
             '</div>' +
             '<p class="exp-group-label">preset</p>' +
             '<select class="exp-select-full" data-preset aria-label="load a preset graph">' + options + '</select>' +
@@ -124,6 +125,7 @@
     var weightsOn = false;
     var degreesOn = false;
     var gridOn = false;
+    var directionOn = false;
 
     var panel = Lab.ui.propertyPanel(propsEl, {
       onFocus: function (id) { applyFocus(id, false); },
@@ -205,9 +207,17 @@
       hudFocus.textContent = text || '';
     }
 
+    function setDirection(on) {
+      directionOn = !!on;
+      editor.setDirectionMode(directionOn);
+      var b = root.querySelector('[data-toggle="direction"]');
+      if (b) b.setAttribute('aria-pressed', String(directionOn));
+      renderHud();
+    }
+
     function renderHud() {
       hudMode.textContent = editor.getMode();
-      hudHint.textContent = MODE_HINT[editor.getMode()] || '';
+      hudHint.textContent = directionOn ? 'click an edge to flip its direction' : (MODE_HINT[editor.getMode()] || '');
     }
 
     /* ---------------- graph change ---------------- */
@@ -256,6 +266,8 @@
           degreesOn = !degreesOn;
           editor.setShowDegrees(degreesOn);
           toggle.setAttribute('aria-pressed', String(degreesOn));
+        } else if (which === 'direction') {
+          setDirection(!directionOn);
         }
         return;
       }

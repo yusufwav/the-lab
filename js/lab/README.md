@@ -135,8 +135,11 @@ and swaps the tools for the MAPV101 graph processes, grouped in the panel:
 
 - **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
 - **speed** — slow / normal / fast.
-- **view** — weights, and badges (visit order, tentative distances, colour
-  class, or flow on an edge).
+- **view** — weights, badges (visit order, tentative distances, colour class,
+  or flow on an edge) and direction. Direction is always drawn as an arrowhead;
+  turning the toggle on lets you click an edge to cycle it forward → reverse →
+  undirected, and the processes that need arcs (topological, critical path, flow)
+  read the change on the next step.
 - **preset** — the traversal-friendly graphs, from small ones up to a 4 × 4
   grid, a fifteen-vertex binary tree and a ten-vertex flow network. The
   directed `dag` and `flow`/`network` presets exist for the processes that need
