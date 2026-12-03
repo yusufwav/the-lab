@@ -18,7 +18,8 @@ js/lab/
     networks.js           pure step processors for scheduling and flows
     graph-editor.js       canvas editor + eased overlay layer
     graph-preview.js      eye candy for the bench
-    traversal-preview.js  the same, for search
+    traversal-preview.js    the same, for search
+    preview-cycle.js        one box cycling through the experiments
     experiments/          the toolbox compositions
       graph-builder.js
       traversal.js
@@ -85,12 +86,13 @@ locked 16.7 ms frame at QHD instead of paying for a permanent pulse.
 
 - **Each experiment lives on its own page** (the "toolbox"), e.g.
   `labs/graph-builder.html`. The toolbox is the hands-on workspace.
-- **Previews are non-interactive eye candy.** `graph-preview.js` mounts the same
-  editor with `interactive:false` and drives a loop of random graphs and focused
-  properties; `traversal-preview.js` does the same for search, stepping through
-  real runs. Use `<canvas data-graph-preview>` or
-  `<canvas data-traversal-preview>` anywhere you want a living preview (the lab
-  bench boxes). Both pause off-screen and freeze under reduced motion.
+- **Previews are non-interactive eye candy.** `preview-cycle.js` mounts one
+  editor with `interactive:false` on `<canvas data-preview-cycle>` and, every
+  few seconds, switches to a random experiment (graph builder, traversal,
+  theorems, networks), loads a random graph and plays a short run at a fixed
+  step speed, so every experiment's preview moves alike. It pauses off-screen
+  and freezes under reduced motion. (`graph-preview.js` and
+  `traversal-preview.js` remain as single-experiment drivers.)
 - The editor gained `setGrid(on)` (snap vertices while dragging/adding), an
   `interactive` option and a `deletable` option; all three are reused by the
   toolboxes and the preview. The traversal toolbox passes `deletable:false` so a

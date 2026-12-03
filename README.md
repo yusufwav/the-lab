@@ -63,6 +63,7 @@ js/lab/
     graph-editor.js         canvas editor + eased overlay layer
     graph-preview.js        eye candy for the bench
     traversal-preview.js    the same, for search
+    preview-cycle.js        one box cycling through the experiments
     experiments/            the toolbox compositions
       graph-builder.js
       traversal.js

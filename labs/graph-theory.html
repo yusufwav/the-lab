@@ -231,34 +231,21 @@
         </h2>
         <span class="font-mono text-xs text-faint">preview · eye candy</span>
       </div>
-      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">non-interactive previews of the graph engine, playing themselves on a loop. <span class="text-faint">open an experiment to get the real, hands-on toolbox.</span></p>
+      <p class="mt-3 mb-6 max-w-[62ch] text-[15px] text-muted">one non-interactive box cycling through the experiments, playing itself on a loop. <span class="text-faint">open an experiment to get the real, hands-on toolbox.</span></p>
 
-      <div class="grid gap-4 lg:grid-cols-2">
-        <div class="overflow-hidden rounded-xl border border-line bg-surface/90">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-xs text-muted">
-            <span>~/labs/graph-theory/bench/structure</span>
-            <span class="text-faint">auto · for show</span>
-          </div>
-          <div class="preview-stage relative bg-bg">
-            <canvas data-graph-preview aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
-            <span class="pointer-events-none absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">preview</span>
-          </div>
+      <div class="overflow-hidden rounded-xl border border-line bg-surface/90">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-xs text-muted">
+          <span>~/labs/graph-theory/bench</span>
+          <span class="text-faint">auto · cycles</span>
         </div>
-
-        <div class="overflow-hidden rounded-xl border border-line bg-surface/90">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-2.5 font-mono text-xs text-muted">
-            <span>~/labs/graph-theory/bench/traversal</span>
-            <span class="text-faint">auto · for show</span>
-          </div>
-          <div class="preview-stage relative bg-bg">
-            <canvas data-traversal-preview aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
-            <span class="pointer-events-none absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">preview</span>
-          </div>
+        <div class="preview-stage relative bg-bg">
+          <canvas data-preview-cycle aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+          <span class="pointer-events-none absolute left-3 top-3 rounded border border-line bg-bg/70 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">preview</span>
         </div>
       </div>
 
       <p class="mt-3 flex flex-wrap items-center gap-4 font-mono text-[11px] text-faint">
-        <span>these boxes are just previews.</span>
+        <span>this box is just a preview.</span>
         <a href="graph-builder.html" class="text-accent hover:underline">open the graph builder toolbox →</a>
         <a href="traversal.html" class="text-accent hover:underline">open the traversal toolbox →</a>
         <a href="theorems.html" class="text-accent hover:underline">open the theorems toolbox →</a>
@@ -371,9 +358,10 @@
 <script src="../js/lab/shared/ui.js" defer></script>
 <script src="../js/lab/graph-theory-lab/graph.js" defer></script>
 <script src="../js/lab/graph-theory-lab/traversal.js" defer></script>
+<script src="../js/lab/graph-theory-lab/theorems.js" defer></script>
+<script src="../js/lab/graph-theory-lab/networks.js" defer></script>
 <script src="../js/lab/graph-theory-lab/graph-properties.js" defer></script>
 <script src="../js/lab/graph-theory-lab/graph-editor.js" defer></script>
-<script src="../js/lab/graph-theory-lab/graph-preview.js" defer></script>
-<script src="../js/lab/graph-theory-lab/traversal-preview.js" defer></script>
+<script src="../js/lab/graph-theory-lab/preview-cycle.js" defer></script>
 </body>
 </html>
