@@ -30,10 +30,14 @@ js/lab/
     sorting.js            pure step generators (six sorting algorithms)
     sorting-code.js       the source listings, one per language
     sorting-properties.js the sorting property pack
+    searching.js          pure step generators (linear + binary search)
+    searching-code.js     the searching source listings, one per language
+    searching-properties.js the searching property pack
     array-editor.js       canvas bar view + eased tone overlay
-    preview-cycle.js      one box cycling through the algorithms
+    preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
+      searching.js
 ```
 
 A new laboratory gets its own `graph-theory-lab`-style folder with the same
@@ -74,7 +78,8 @@ glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 
 The DOM entry points are `[data-experiment="graph-builder"]`,
 `[data-experiment="traversal"]`, `[data-experiment="theorems"]`,
-`[data-experiment="networks"]` and `[data-experiment="sorting"]`. Each toolbox
+`[data-experiment="sorting"]` and
+`[data-experiment="searching"]`. Each toolbox
 renders the whole workbench inside that element, so the experiment pages contain
 no experiment markup.
 
@@ -314,6 +319,27 @@ engine emits, so the same run highlights correctly in any language);
 `array-editor.js` is the reusable eased bar view; `sorting-properties.js` is the
 registry pack. The lab
 bench runs `preview-cycle.js`, a non-interactive loop through the algorithms.
+
+## the searching toolbox
+
+`labs/searching.html` mounts `[data-experiment="searching"]`. It reuses the
+sorting shell — panels, glass, shark background, source window — and swaps the
+subject for a search. Pick linear or binary, an input arrangement and a target
+(the stepper, or a random one), then play, step or scrub:
+
+- **algorithm** — linear (check each element), binary (halve the sorted range).
+- **target** — the value to find; binary sorts a copy first.
+- **input** — random, nearly sorted, sorted, reversed, few unique.
+- **size** — 8 to 24 elements.
+- **playback / speed** — as the sorting toolbox; speed scales with size.
+- **source** — the same six-language window, highlighting the running line.
+- **properties** (right panel) — elements, target, comparisons, current index,
+  range left, found, sorted and finished.
+
+The canvas lights the probed index, keeps the still-possible range bright and
+rules out the discarded side. The engine is `algorithms-lab/searching.js` (pure
+`run(array, target) -> step[]` plus `overlay`), with `searching-code.js` and
+`searching-properties.js`.
 
 ## experiment page background
 

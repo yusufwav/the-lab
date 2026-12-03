@@ -31,6 +31,7 @@ labs/                   one page per laboratory
   theorems.html           toolbox 03 · the theorems, verified
   networks.html           toolbox 04 · scheduling and flows
   sorting.html            toolbox 05 · sorting trace
+  searching.html          toolbox 06 · searching
   mechanics.html          laboratory shell (experiment pending)
   numerical-methods.html  laboratory shell (experiment pending)
   algorithms.html         the algorithms laboratory (sorting live)
@@ -75,10 +76,14 @@ js/lab/
     sorting.js            pure step generators (six sorting algorithms)
     sorting-code.js       the source listings, one per language
     sorting-properties.js the sorting property pack
+    searching.js          pure step generators (linear + binary search)
+    searching-code.js     the searching source listings, one per language
+    searching-properties.js the searching property pack
     array-editor.js       canvas bar view + eased tone overlay
-    preview-cycle.js      one box cycling through the algorithms
+    preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
+      searching.js
 ```
 
 Engine files sit at the lab root, compositions under `experiments/`, and
@@ -137,6 +142,11 @@ network: Edmonds-Karp augmenting paths, the residual graph, the min cut, the
 max-flow min-cut theorem, bipartite matching through flows, and min-cost flow.
 The flow processes take a start and end from the user, like the traversal routes.
 
+**searching** — two processes over an array and a target. Linear checks each
+element; binary halves the sorted range, ruling out the side that cannot hold
+the target. The probed index lights up, the range left is reported, and the
+source line is highlighted in the same six-language window.
+
 **sorting** — the algorithms lab's first toolbox. Run bubble, selection, insertion, merge, quick or
 heap sort on an array and watch every comparison, swap and shift, with the
 live properties (comparisons, writes, inversions, sorted, locked-in-place). A
@@ -169,6 +179,6 @@ Typefaces are nnter and JetBrains Mono, both under the SnL Open Font License
 
 ## status
 
-Graph theory is complete (four toolboxes) and the algorithms lab has its first
-working toolbox (the sorting trace). Mechanics and numerical methods are
+Graph theory is complete (four toolboxes) and the algorithms lab has two working
+toolboxes (sorting and searching). Mechanics and numerical methods are
 structured and documented but not yet built.
