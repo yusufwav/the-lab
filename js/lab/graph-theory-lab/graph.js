@@ -1049,6 +1049,41 @@
       g.addEdge(s, a, 2, 'uv'); g.addEdge(s, b, 1, 'uv');
       g.addEdge(a, b, 1, 'uv'); g.addEdge(a, t, 4, 'uv');
       g.addEdge(b, t, 1, 'uv');
+    } else if (name === 'project2') {
+      /* a second activity-on-edge project dag with several critical paths */
+      const spots = [[0.08, 0.5], [0.3, 0.2], [0.3, 0.8], [0.55, 0.35], [0.55, 0.7], [0.9, 0.5]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [s, a, b, c, d, t] = g.vertices.map((v) => v.id);
+      g.addEdge(s, a, 2, 'uv'); g.addEdge(s, b, 4, 'uv');
+      g.addEdge(a, c, 5, 'uv'); g.addEdge(b, c, 1, 'uv');
+      g.addEdge(b, d, 2, 'uv'); g.addEdge(c, d, 1, 'uv');
+      g.addEdge(c, t, 3, 'uv'); g.addEdge(d, t, 4, 'uv');
+    } else if (name === 'bottleneck') {
+      /* a flow network whose min cut is the pair of arcs into a single node */
+      const spots = [[0.08, 0.5], [0.35, 0.25], [0.35, 0.75], [0.62, 0.5], [0.9, 0.5]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [s, a, b, c, t] = g.vertices.map((v) => v.id);
+      g.addEdge(s, a, 4, 'uv'); g.addEdge(s, b, 4, 'uv');
+      g.addEdge(a, c, 2, 'uv'); g.addEdge(b, c, 2, 'uv');
+      g.addEdge(c, t, 10, 'uv');
+    } else if (name === 'twopath') {
+      /* two edge-disjoint routes: max flow is the sum of both */
+      const spots = [[0.1, 0.5], [0.4, 0.22], [0.4, 0.78], [0.9, 0.5]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const [s, a, b, t] = g.vertices.map((v) => v.id);
+      g.addEdge(s, a, 3, 'uv'); g.addEdge(a, t, 3, 'uv');
+      g.addEdge(s, b, 2, 'uv'); g.addEdge(b, t, 2, 'uv');
+    } else if (name === 'matching2') {
+      /* a larger bipartite graph with a perfect matching */
+      const ys = [0.15, 0.325, 0.5, 0.675, 0.85];
+      ys.forEach((y) => g.addVertex(0.24, y));
+      ys.forEach((y) => g.addVertex(0.76, y));
+      const [l0, l1, l2, l3, l4, r0, r1, r2, r3, r4] = g.vertices.map((v) => v.id);
+      g.addEdge(l0, r0); g.addEdge(l0, r1);
+      g.addEdge(l1, r1); g.addEdge(l1, r2);
+      g.addEdge(l2, r2); g.addEdge(l2, r3);
+      g.addEdge(l3, r3); g.addEdge(l3, r4);
+      g.addEdge(l4, r4); g.addEdge(l4, r0);
     } else if (name === 'random') {
       const n = 7;
       for (let i = 0; i < n; i++) {
@@ -1138,6 +1173,10 @@
     { id: 'project', label: 'project · 6 events', tags: ['directed', 'network'] },
     { id: 'matching', label: 'matching · bipartite', tags: ['network'] },
     { id: 'mincost', label: 'min-cost · network', tags: ['directed', 'network'] },
+    { id: 'project2', label: 'project · 6 events', tags: ['directed', 'network'] },
+    { id: 'bottleneck', label: 'bottleneck · flow', tags: ['directed', 'network'] },
+    { id: 'twopath', label: 'two paths · flow', tags: ['directed', 'network'] },
+    { id: 'matching2', label: 'matching · 5 + 5', tags: ['network'] },
   ];
 
   function presets(options) {
