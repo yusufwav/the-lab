@@ -105,11 +105,34 @@
         v: v,
         weight: Math.max(1, Math.min(99, Math.round(weight || 1))),
         /* null = undirected; 'uv' = directed from u to v. Directed edges are
-           what the topological, critical-path and flow searches need. */
+           what the topological, critical-path and flow searches need. Reversing
+           a directed edge swaps its endpoints and sets rev, so 'uv' always
+           means "from the stored u to the stored v". */
         dir: dir === 'uv' ? 'uv' : null,
+        rev: false,
       };
       this.edges.push(edge);
       this._e.set(edge.id, edge);
+      return edge;
+    }
+
+    /* change an edge's direction: 'forward' (u to v), 'reverse' (v to u) or 'none' */
+    setDirection(id, dir) {
+      const edge = this._e.get(id);
+      if (!edge) return null;
+      if (dir === 'reverse') {
+        const swap = edge.u;
+        edge.u = edge.v;
+        edge.v = swap;
+        edge.dir = 'uv';
+        edge.rev = true;
+      } else if (dir === 'forward') {
+        edge.dir = 'uv';
+        edge.rev = false;
+      } else {
+        edge.dir = null;
+        edge.rev = false;
+      }
       return edge;
     }
 
@@ -166,7 +189,7 @@
     toJSON() {
       return {
         vertices: this.vertices.map((v) => ({ id: v.id, label: v.label, x: v.x, y: v.y })),
-        edges: this.edges.map((e) => ({ id: e.id, u: e.u, v: e.v, weight: e.weight, dir: e.dir })),
+        edges: this.edges.map((e) => ({ id: e.id, u: e.u, v: e.v, weight: e.weight, dir: e.dir, rev: e.rev })),
       };
     }
 
@@ -196,6 +219,7 @@
           v: String(e.v),
           weight: Math.max(1, Math.min(99, Math.round(Number(e.weight) || 1))),
           dir: e.dir === 'uv' ? 'uv' : null,
+          rev: e.rev === true,
         };
         this.edges.push(edge);
         this._e.set(edge.id, edge);

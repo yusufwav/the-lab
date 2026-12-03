@@ -53,6 +53,23 @@
     ctx.closePath();
   }
 
+  function drawArrow(ctx, x, y, angle, size, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    var a1 = angle + Math.PI - 0.42;
+    var a2 = angle + Math.PI + 0.42;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a1) * size, y + Math.sin(a1) * size);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a2) * size, y + Math.sin(a2) * size);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function view(w, h) {
     /*
      * Vertices live in normalised 0..1 space, so mapping them onto a
@@ -101,6 +118,7 @@
     var gridSize = opts.gridSize || 0.05;
     var interactive = opts.interactive !== false;
     var deletable = opts.deletable !== false;
+    var directionMode = !!opts.directionMode;
     var focus = null;
     var overlay = null;
     var overlayAnim = new Map();
@@ -332,6 +350,18 @@
       return true;
     }
 
+    function cycleDirection(id) {
+      var edge = graph.edge(id);
+      if (!edge) return;
+      var next = !edge.dir ? 'forward' : (edge.rev ? 'none' : 'reverse');
+      pushSnapshot();
+      graph.setDirection(id, next);
+      selection = { type: 'edge', id: id };
+      emitChange('direction', { edge: edge });
+      emitSelect();
+      requestRender();
+    }
+
     function clear() {
       if (!graph.order && !graph.size) {
         notice('the graph is already empty');
@@ -450,6 +480,11 @@
 
       var point = stage.local(event);
       var hit = hitTest(point.x, point.y);
+
+      if (directionMode && hit && hit.type === 'edge') {
+        cycleDirection(hit.id);
+        return;
+      }
 
       if (mode === 'add') {
         if (hit && hit.type === 'vertex') setSelection(hit);
@@ -719,6 +754,13 @@
         ctx.lineTo(ex, ey);
         ctx.stroke();
         ctx.restore();
+
+        /* direction arrowhead near the head vertex */
+        if (edge.dir === 'uv' && draw > 0.6 && ea.dim < 0.5) {
+          var ang = Math.atan2(v.y - u.y, v.x - u.x);
+          var rr = nodeRadius(w, h) + 5;
+          drawArrow(ctx, v.x - Math.cos(ang) * rr, v.y - Math.sin(ang) * rr, ang, 7, color, clamp(alpha, 0, 1));
+        }
 
         /* flowing dash on focused edges */
         if (inFocus && !focusFail && !quiet && draw > 0.98) {
@@ -1134,6 +1176,9 @@
       setShowWeights: function (on) { showWeights = !!on; requestRender(); },
       setShowDegrees: function (on) { showDegrees = !!on; requestRender(); },
       setGrid: function (on) { gridOn = !!on; requestRender(); },
+      setDirectionMode: function (on) { directionMode = !!on; updateCursor(); requestRender(); },
+      isDirectionMode: function () { return directionMode; },
+      cycleDirection: cycleDirection,
       isGrid: function () { return gridOn; },
       setFocus: function (next) {
         if (!next) {
