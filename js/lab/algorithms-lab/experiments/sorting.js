@@ -6,12 +6,19 @@
  * an array being sorted, not a graph. Pick an algorithm and an input
  * arrangement, then play, step or scrub through the run. The bars glide to each
  * snapshot, the compared / swapped / shifted positions light up, and the source
- * line that produced the current state is highlighted beside it.
+ * line that produced the current state is highlighted in the source window.
+ *
+ * The source window is a small glass panel in the bottom-right corner. It shows
+ * the whole routine in the chosen language (C#, Rust, JavaScript, Python, MATLAB
+ * or R) and highlights the exact line each step runs. It can be hidden from the
+ * controls pane; playback speed scales with the element count, so one pass takes
+ * the same wall-clock time whether the array holds 8 or 24 values.
  *
  * Composition only:
  *   Lab.registry          -> evaluates sorting properties
  *   Lab.ui                -> canvas stage, property panel, palette, toast
  *   Lab.sorting           -> pure step generators + input arrangements + overlay
+ *   Lab.sortingCode       -> the source listings, one per language
  *   Lab.sortingProperties -> the property pack
  *   Lab.arrayEditor       -> reusable canvas bar view + eased overlay layer
  *
@@ -21,14 +28,16 @@
   'use strict';
 
   var Lab = (window.Lab = window.Lab || {});
-  if (!Lab.sorting || !Lab.ui || !Lab.registry || !Lab.arrayEditor || !Lab.sortingProperties) return;
+  if (!Lab.sorting || !Lab.ui || !Lab.registry || !Lab.arrayEditor || !Lab.sortingProperties || !Lab.sortingCode) return;
 
   var SORT = Lab.sorting;
+  var CODES = Lab.sortingCode;
   var ALGOS = SORT.ALGORITHMS;
   var ORDER = SORT.ORDER;
   var KINDS = SORT.KINDS;
 
   var SIZES = [8, 12, 16, 20, 24];
+  var REF_N = 12;   /* the size the base delays are tuned for */
   var SPEEDS = [
     { id: 'slow', label: 'slow', delay: 1100 },
     { id: 'normal', label: 'normal', delay: 620 },
@@ -38,6 +47,7 @@
   var ALGO_KEYS = {};
   ORDER.forEach(function (id, i) { ALGO_KEYS[String(i + 1)] = id; });
 
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
   function esc(value) { return Lab.ui.escapeHtml(value); }
 
   function algoButtons() {
@@ -70,6 +80,9 @@
     var speedOptions = SPEEDS.map(function (s) {
       return '<option value="' + s.id + '"' + (s.id === 'normal' ? ' selected' : '') + '>' + esc(s.label) + '</option>';
     }).join('');
+    var langOptions = CODES.LANGUAGES.map(function (l) {
+      return '<option value="' + l.id + '"' + (l.id === 'csharp' ? ' selected' : '') + '>' + esc(l.label) + '</option>';
+    }).join('');
 
     return '' +
       '<div class="exp-workbench" data-hud="always" data-collapsed-left="false" data-collapsed-right="false">' +
@@ -94,7 +107,10 @@
             '<p class="exp-group-label">speed</p>' +
             '<select class="exp-select-full" data-speed aria-label="playback speed">' + speedOptions + '</select>' +
             '<p class="exp-group-label">source</p>' +
-            '<div class="exp-code" data-code aria-label="source code"></div>' +
+            '<select class="exp-select-full" data-lang aria-label="source language">' + langOptions + '</select>' +
+            '<div class="exp-tools-col" style="margin-top:6px">' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="code" aria-pressed="true"><span class="exp-tool-label">source window</span></button>' +
+            '</div>' +
           '</div>' +
         '</aside>' +
 
@@ -126,6 +142,15 @@
           '<div class="exp-panel-body exp-panel-body-flush"><div class="exp-props" data-props></div></div>' +
         '</aside>' +
 
+        /* ---- source mini window (bottom-right) ---- */
+        '<div class="exp-codewin" data-codewin aria-hidden="false">' +
+          '<div class="exp-codewin-head">' +
+            '<span class="exp-codewin-title">source · <b data-code-lang>csharp</b></span>' +
+            '<button type="button" class="exp-codewin-close" data-code-close aria-label="hide source window">✕</button>' +
+          '</div>' +
+          '<div class="exp-code" data-code></div>' +
+        '</div>' +
+
       '</div>';
   }
 
@@ -138,6 +163,9 @@
     var canvas = root.querySelector('[data-canvas]');
     var propsEl = root.querySelector('[data-props]');
     var codeEl = root.querySelector('[data-code]');
+    var codeWin = root.querySelector('[data-codewin]');
+    var codeLangEl = root.querySelector('[data-code-lang]');
+    var langEl = root.querySelector('[data-lang]');
     var sizeEl = root.querySelector('[data-size]');
     var speedEl = root.querySelector('[data-speed]');
     var statN = root.querySelector('[data-stat-n]');
@@ -148,6 +176,7 @@
     var hudFocus = root.querySelector('[data-hud-focus]');
     var opNote = root.querySelector('[data-op-note]');
     var playBtn = root.querySelector('[data-action="play"]');
+    var codeToggle = root.querySelector('[data-toggle="code"]');
 
     var registry = Lab.registry.create(Lab.sortingProperties.all());
     var lastResults = [];
@@ -155,6 +184,8 @@
     var algo = 'bubble';
     var kind = 'random';
     var n = 12;
+    var lang = 'csharp';
+    var codeOn = true;
     var baseArray = SORT.makeArray(kind, n);
     var steps = [];
     var index = 0;
@@ -262,12 +293,15 @@
 
     function renderCode() {
       var step = currentStep();
-      var active = step ? step.line : -1;
-      codeEl.innerHTML = ALGOS[algo].code.map(function (line, i) {
-        return '<div class="exp-code-line' + (i === active ? ' is-active' : '') + '">' +
+      var activeId = step ? step.line : null;
+      var lines = CODES.get(algo, lang);
+      codeEl.innerHTML = lines.map(function (line, i) {
+        var active = line.id && line.id === activeId;
+        return '<div class="exp-code-line' + (active ? ' is-active' : '') + '">' +
           '<span class="exp-code-num">' + (i + 1) + '</span>' +
-          '<span class="exp-code-text">' + esc(line) + '</span></div>';
+          '<span class="exp-code-text">' + esc(line.text) + '</span></div>';
       }).join('');
+      codeLangEl.textContent = CODES.label(lang);
     }
 
     function updateStats() {
@@ -321,6 +355,13 @@
 
     /* ---------------- playback ---------------- */
 
+    /* one pass takes the same wall-clock time at any size: the per-step delay
+       is inversely proportional to the element count */
+    function stepDelay() {
+      var base = (SPEEDS.filter(function (s) { return s.id === speed; })[0] || SPEEDS[1]).delay;
+      return clamp(base * (REF_N / Math.max(1, n)), 90, 2600);
+    }
+
     function play() {
       if (!steps.length) return;
       focusBars = null;
@@ -336,7 +377,6 @@
       clearTimeout(timer);
       timer = 0;
       if (!playing) return;
-      var delay = (SPEEDS.filter(function (s) { return s.id === speed; })[0] || SPEEDS[1]).delay;
       timer = setTimeout(function () {
         if (!playing) return;
         if (index >= steps.length - 1) { stop(); apply(); return; }
@@ -344,7 +384,7 @@
         apply();
         if (index >= steps.length - 1) { stop(); apply(); return; }
         schedule();
-      }, delay);
+      }, stepDelay());
     }
 
     function stop() {
@@ -373,7 +413,7 @@
       apply();
     }
 
-    /* ---------------- algorithm + kind ---------------- */
+    /* ---------------- algorithm + kind + language ---------------- */
 
     function setAlgo(next) {
       if (next === algo) return;
@@ -394,6 +434,17 @@
       renderCode();
     }
 
+    function setLang(next) {
+      lang = next;
+      renderCode();
+    }
+
+    function setCode(on) {
+      codeOn = !!on;
+      codeWin.setAttribute('aria-hidden', String(!codeOn));
+      if (codeToggle) codeToggle.setAttribute('aria-pressed', String(codeOn));
+    }
+
     /* ---------------- toolbar ---------------- */
 
     root.querySelector('.exp-panel-left').addEventListener('click', function (event) {
@@ -402,6 +453,12 @@
 
       var kindButton = event.target.closest('[data-kind]');
       if (kindButton) { setKind(kindButton.getAttribute('data-kind')); return; }
+
+      var toggle = event.target.closest('[data-toggle]');
+      if (toggle) {
+        if (toggle.getAttribute('data-toggle') === 'code') setCode(!codeOn);
+        return;
+      }
 
       var action = event.target.closest('[data-action]');
       if (!action) return;
@@ -413,6 +470,10 @@
         default: break;
       }
     });
+
+    codeWin.querySelector('[data-code-close]').addEventListener('click', function () { setCode(false); });
+
+    langEl.addEventListener('change', function () { setLang(langEl.value); });
 
     sizeEl.addEventListener('change', function () {
       n = Number(sizeEl.value) || 12;
@@ -465,17 +526,14 @@
       try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
     });
 
-    onAlgoPressed();
+    root.querySelectorAll('[data-algo]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-algo') === algo));
+    });
     lastResults = registry.evaluate(subject(), {});
     panel.update(lastResults, null);
     rebuild(false);
     renderCode();
-
-    function onAlgoPressed() {
-      root.querySelectorAll('[data-algo]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-algo') === algo));
-      });
-    }
+    setCode(codeOn);
 
     return { editor: editor, panel: panel, setCollapsed: setCollapsed, play: play, stop: stop };
   }

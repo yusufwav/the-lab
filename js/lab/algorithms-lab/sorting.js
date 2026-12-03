@@ -9,7 +9,7 @@
  * A step is one instant of the algorithm, always a pure function of the input:
  *   {
  *     array: number[],      the array as it stands after this step
- *     line: number,         the source line to highlight (0-based, -1 for none)
+ *     line: string|null,    the logical source line to highlight (see sorting-code.js)
  *     note: string,         a short human description of what just happened
  *     compare: number[],    positions being compared
  *     swap: number[],       positions just exchanged
@@ -23,8 +23,10 @@
  *     done: boolean
  *   }
  *
- * The engine knows nothing about canvases, panels or the algorithms page. The
- * same steps drive the toolbox, the cycling preview and the property panel.
+ * `line` is a logical id (e.g. 'compare', 'swap', 'break'), not a number, so the
+ * same run highlights the right line in every language in sorting-code.js.
+ *
+ * The engine knows nothing about canvases, panels or the algorithms page.
  */
 (function () {
   'use strict';
@@ -82,7 +84,7 @@
   function baseStep(array, extra) {
     var step = {
       array: array.slice(),
-      line: -1,
+      line: null,
       note: '',
       compare: [],
       swap: [],
@@ -101,16 +103,6 @@
 
   /* ---------------- bubble sort ---------------- */
 
-  var BUBBLE_CODE = [
-    'for i in 0 .. n-1:',
-    '  swapped = false',
-    '  for j in 0 .. n-2-i:',
-    '    if a[j] > a[j+1]:',
-    '      swap a[j], a[j+1]',
-    '      swapped = true',
-    '  if not swapped: break',
-  ];
-
   function bubble(input) {
     var a = input.slice();
     var n = a.length;
@@ -126,7 +118,7 @@
       for (var j = 0; j < n - 1 - i; j++) {
         comparisons++;
         steps.push(baseStep(a, {
-          line: 2, compare: [j, j + 1], comparisons: comparisons, writes: writes,
+          line: 'compare', compare: [j, j + 1], comparisons: comparisons, writes: writes,
           sortedSuffix: sortedSuffix, note: 'compare a[' + j + '] and a[' + (j + 1) + ']',
         }));
         if (a[j] > a[j + 1]) {
@@ -134,36 +126,27 @@
           writes++;
           swapped = true;
           steps.push(baseStep(a, {
-            line: 4, swap: [j, j + 1], comparisons: comparisons, writes: writes,
+            line: 'swap', swap: [j, j + 1], comparisons: comparisons, writes: writes,
             sortedSuffix: sortedSuffix, note: 'swap a[' + j + '] and a[' + (j + 1) + ']',
           }));
         }
       }
       sortedSuffix = i + 1;
       steps.push(baseStep(a, {
-        line: 6, comparisons: comparisons, writes: writes, sortedSuffix: sortedSuffix,
+        line: 'break', comparisons: comparisons, writes: writes, sortedSuffix: sortedSuffix,
         note: 'pass ' + (i + 1) + ' done · a[' + (n - 1 - i) + '] is fixed',
       }));
       if (!swapped) break;
     }
 
     steps.push(baseStep(a, {
-      line: 6, comparisons: comparisons, writes: writes, sortedPrefix: n, sortedSuffix: n,
+      line: 'break', comparisons: comparisons, writes: writes, sortedPrefix: n, sortedSuffix: n,
       note: 'sorted', done: true,
     }));
     return steps;
   }
 
   /* ---------------- selection sort ---------------- */
-
-  var SELECTION_CODE = [
-    'for i in 0 .. n-1:',
-    '  min = i',
-    '  for j in i+1 .. n-1:',
-    '    if a[j] < a[min]:',
-    '      min = j',
-    '  swap a[i], a[min]',
-  ];
 
   function selection(input) {
     var a = input.slice();
@@ -177,20 +160,20 @@
     for (var i = 0; i < n - 1; i++) {
       var min = i;
       steps.push(baseStep(a, {
-        line: 1, min: min, sortedPrefix: i, comparisons: comparisons, writes: writes,
+        line: 'min', min: min, sortedPrefix: i, comparisons: comparisons, writes: writes,
         note: 'assume a[' + i + '] is the minimum',
       }));
       for (var j = i + 1; j < n; j++) {
         comparisons++;
         steps.push(baseStep(a, {
-          line: 3, min: min, compare: [j, min], sortedPrefix: i,
+          line: 'compare', min: min, compare: [j, min], sortedPrefix: i,
           comparisons: comparisons, writes: writes,
           note: 'compare a[' + j + '] with a[' + min + ']',
         }));
         if (a[j] < a[min]) {
           min = j;
           steps.push(baseStep(a, {
-            line: 4, min: min, sortedPrefix: i, comparisons: comparisons, writes: writes,
+            line: 'newmin', min: min, sortedPrefix: i, comparisons: comparisons, writes: writes,
             note: 'new minimum a[' + min + '] = ' + a[min],
           }));
         }
@@ -199,34 +182,24 @@
         var t = a[i]; a[i] = a[min]; a[min] = t;
         writes++;
         steps.push(baseStep(a, {
-          line: 5, swap: [i, min], sortedPrefix: i, comparisons: comparisons, writes: writes,
+          line: 'swap', swap: [i, min], sortedPrefix: i, comparisons: comparisons, writes: writes,
           note: 'swap a[' + i + '] and a[' + min + ']',
         }));
       }
       steps.push(baseStep(a, {
-        line: 5, sortedPrefix: i + 1, comparisons: comparisons, writes: writes,
+        line: 'swap', sortedPrefix: i + 1, comparisons: comparisons, writes: writes,
         note: 'position ' + i + ' is fixed',
       }));
     }
 
     steps.push(baseStep(a, {
-      line: 5, sortedPrefix: n, comparisons: comparisons, writes: writes,
+      line: 'swap', sortedPrefix: n, comparisons: comparisons, writes: writes,
       note: 'sorted', done: true,
     }));
     return steps;
   }
 
   /* ---------------- insertion sort ---------------- */
-
-  var INSERTION_CODE = [
-    'for i in 1 .. n-1:',
-    '  key = a[i]',
-    '  j = i - 1',
-    '  while j >= 0 and a[j] > key:',
-    '    a[j+1] = a[j]',
-    '    j = j - 1',
-    '  a[j+1] = key',
-  ];
 
   function insertion(input) {
     var a = input.slice();
@@ -241,13 +214,13 @@
       var key = a[i];
       var j = i - 1;
       steps.push(baseStep(a, {
-        line: 1, key: i, sortedPrefix: i, comparisons: comparisons, writes: writes,
+        line: 'key', key: i, sortedPrefix: i, comparisons: comparisons, writes: writes,
         note: 'key = a[' + i + '] = ' + key,
       }));
       while (j >= 0) {
         comparisons++;
         steps.push(baseStep(a, {
-          line: 3, key: i, compare: [j, i], sortedPrefix: i,
+          line: 'while', key: i, compare: [j, i], sortedPrefix: i,
           comparisons: comparisons, writes: writes,
           note: 'compare a[' + j + '] with key ' + key,
         }));
@@ -255,7 +228,7 @@
           a[j + 1] = a[j];
           writes++;
           steps.push(baseStep(a, {
-            line: 4, key: i, shift: { from: j, to: j + 1 }, sortedPrefix: i,
+            line: 'shift', key: i, shift: { from: j, to: j + 1 }, sortedPrefix: i,
             comparisons: comparisons, writes: writes,
             note: 'shift a[' + j + '] right to ' + (j + 1),
           }));
@@ -267,13 +240,13 @@
       a[j + 1] = key;
       writes++;
       steps.push(baseStep(a, {
-        line: 6, key: j + 1, sortedPrefix: i + 1, comparisons: comparisons, writes: writes,
+        line: 'insert', key: j + 1, sortedPrefix: i + 1, comparisons: comparisons, writes: writes,
         note: 'insert key at ' + (j + 1),
       }));
     }
 
     steps.push(baseStep(a, {
-      line: 6, sortedPrefix: n, comparisons: comparisons, writes: writes,
+      line: 'insert', sortedPrefix: n, comparisons: comparisons, writes: writes,
       note: 'sorted', done: true,
     }));
     return steps;
@@ -285,17 +258,17 @@
     bubble: {
       id: 'bubble', label: 'bubble sort', short: 'bubble', group: 'sort',
       hint: 'compare neighbours and swap the larger one rightward',
-      code: BUBBLE_CODE, run: bubble,
+      run: bubble,
     },
     selection: {
       id: 'selection', label: 'selection sort', short: 'selection', group: 'sort',
       hint: 'find the smallest of the rest and move it into place',
-      code: SELECTION_CODE, run: selection,
+      run: selection,
     },
     insertion: {
       id: 'insertion', label: 'insertion sort', short: 'insertion', group: 'sort',
       hint: 'grow a sorted prefix, shifting larger values right',
-      code: INSERTION_CODE, run: insertion,
+      run: insertion,
     },
   };
 

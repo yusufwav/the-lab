@@ -28,6 +28,7 @@ js/lab/
       networks.js
   algorithms-lab/         everything specific to the algorithms lab
     sorting.js            pure step generators (bubble, selection, insertion)
+    sorting-code.js       the source listings, one per language
     sorting-properties.js the sorting property pack
     array-editor.js       canvas bar view + eased tone overlay
     preview-cycle.js      one box cycling through the algorithms
@@ -294,15 +295,21 @@ produced the current state is highlighted in the panel.
   (`s`) for a fresh array of the current arrangement.
 - **size** — 8 to 24 elements.
 - **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
-- **speed** — slow / normal / fast.
-- **source** — the implementation, with the running line highlighted.
+- **speed** — slow / normal / fast. The per-step delay scales with the
+  element count, so one pass takes the same wall-clock time at 8 or 24 elements.
+- **source** — a glass mini window in the bottom-right corner showing the
+  whole routine in C#, Rust, JavaScript, Python, MATLAB or R (default C#), with the
+  exact line each step runs highlighted. Toggle it from the controls pane; on by default.
 - **properties** (right panel) — elements, distinct values, permutation 1..n,
   comparisons, writes, sorted, inversions, locked-in-place and finished. The
   current operation sits above the list.
 
 The engine is `algorithms-lab/sorting.js` (pure `run(array) -> step[]`, plus
-input arrangements and an `overlay(step)` mapping); `array-editor.js` is the
-reusable eased bar view; `sorting-properties.js` is the registry pack. The lab
+input arrangements and an `overlay(step)` mapping); `sorting-code.js` holds the
+source listings (one per language, each line tagged with the logical id the
+engine emits, so the same run highlights correctly in any language);
+`array-editor.js` is the reusable eased bar view; `sorting-properties.js` is the
+registry pack. The lab
 bench runs `preview-cycle.js`, a non-interactive loop through the algorithms.
 
 ## experiment page background

@@ -73,6 +73,7 @@ js/lab/
       networks.js
   algorithms-lab/         everything specific to the algorithms lab
     sorting.js            pure step generators (bubble, selection, insertion)
+    sorting-code.js       the source listings, one per language
     sorting-properties.js the sorting property pack
     array-editor.js       canvas bar view + eased tone overlay
     preview-cycle.js      one box cycling through the algorithms
@@ -138,9 +139,12 @@ The flow processes take a start and end from the user, like the traversal routes
 
 **sorting** — the algorithms lab's first toolbox. Run bubble, selection or
 insertion sort on an array and watch every comparison, swap and shift, with the
-running source line highlighted beside the live properties (comparisons, writes,
-inversions, sorted, locked-in-place). Input arrangements: random, nearly sorted,
-sorted, reversed and few unique; 8 to 24 elements.
+live properties (comparisons, writes, inversions, sorted, locked-in-place). A
+source window in the corner shows the routine in C#, Rust, JavaScript, Python,
+MATLAB or R (default C#) and highlights the exact line each step runs; playback
+speed scales with the element count, so a pass takes the same time at any size.
+Input arrangements: random, nearly sorted, sorted, reversed and few unique; 8 to
+24 elements.
 
 ## design notes
 
