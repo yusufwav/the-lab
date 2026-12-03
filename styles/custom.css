@@ -589,6 +589,26 @@
 .exp-route-dot-end { background: #33c8cc; }
 .exp-route-arrow { color: var(--faint); }
 
+/* theorem readout */
+.exp-theorem-statement {
+  flex: 0 0 auto; padding: 10px 12px; border-bottom: 1px solid var(--line);
+  color: var(--muted); font-family: var(--font-jbm), monospace;
+  font-size: 11px; line-height: 1.55;
+}
+.exp-check { cursor: default; }
+.exp-check:hover { color: var(--muted); background: transparent; }
+.exp-check .exp-prop-value { margin-left: auto; }
+.exp-verdict {
+  flex: 0 0 auto; margin: 8px 10px 10px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 6px;
+  font-family: var(--font-jbm), monospace; font-size: 10px;
+  text-transform: uppercase; letter-spacing: .14em; text-align: center;
+  color: var(--muted); background: var(--surface-2);
+}
+.exp-verdict[data-status="pass"] { color: var(--ok); border-color: var(--ok); }
+.exp-verdict[data-status="fail"] { color: var(--danger); border-color: var(--danger); }
+.exp-verdict[data-status="info"] { color: var(--muted); }
+
 .exp-group-label {
   margin: 11px 2px 5px; color: var(--faint);
   font-family: var(--font-jbm), monospace; font-size: 8.5px;
