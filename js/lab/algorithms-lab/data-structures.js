@@ -1,48 +1,51 @@
 /*
- * Lab data-structures engine — pure, DOM-free.
+ * Lab data-structures engine — pure, DOM-free.  (dual-list model)
  *
- *   Lab.dataStructures.OPERATIONS          -> { append, insertAt, remove, ... }
+ * The world is a list kept two ways at once:
+ *   - the array list  : values in insertion order
+ *   - the index list  : the same values' positions, kept sorted by value
+ *
  *   Lab.dataStructures.OPERATIONS[id].run(array, param) -> step[]
- *   Lab.dataStructures.overlay(step)       -> { bars, dim }
+ *   Lab.dataStructures.overlays(step) -> { array, index, slideArray, slideIndex }
  *
- * A step is one instant of an operation on a list:
+ * A step is one instant:
  *   {
- *     array: number[],     the list as it stands after this step
- *     line: string|null,   the logical source line to highlight (data-structures-code.js)
- *     note: string,        a short description
- *     probe: number|null,  the position just inspected
- *     shift: {from,to}|null, a value shifted from -> to (insert/remove)
- *     place: number|null,  the position just written (append/insert)
- *     value: number|null,  the value being added / looked for
- *     indexList: number[]|null, the sorted index list (index lookup only)
- *     lo: number|null, hi: number|null, the still-possible range (index lookup)
- *     found: number|null,  the data index where the value was found
+ *     array: number[],      the array list after this step
+ *     indexList: number[],  positions into the array, sorted by value
+ *     line: string|null,    logical source line (data-structures-code.js)
+ *     note: string,
+ *     probe: number|null,   a position in the index list just inspected
+ *     probeTone: string,     tone for that index position
+ *     arrayPos: number|null, a position in the array list just touched
+ *     arrayTone: string,     tone for that array position
+ *     shiftIdx: {from,to}|null, an index entry shifted
+ *     placeIdx: number|null,  an index entry written
+ *     shiftArr: {from,to}|null, an array value shifted
+ *     placeArr: number|null,  an array value written
+ *     removedArr: number|null, a value removed from the array
+ *     slideOut: [{col,pos,dir}], elements to slide out of their tower
+ *     lo, hi: number|null,    the still-possible index range (find)
  *     comparisons: number,
  *     done: boolean
  *   }
- *
- * `param` is { value, index } — operations use what they need.
  */
 (function () {
   'use strict';
 
   var Lab = (window.Lab = window.Lab || {});
 
-  function baseStep(array, extra) {
+  function baseStep(array, indexList, extra) {
     var step = {
       array: array.slice(),
-      line: null,
-      note: '',
-      probe: null,
-      shift: null,
-      place: null,
-      value: null,
-      indexList: null,
-      lo: null,
-      hi: null,
-      found: null,
-      comparisons: 0,
-      done: false,
+      indexList: indexList.slice(),
+      line: null, note: '',
+      probe: null, probeTone: null,
+      arrayPos: null, arrayTone: null,
+      shiftIdx: null, placeIdx: null,
+      shiftArr: null, placeArr: null, removedArr: null,
+      slideOut: null,
+      lo: null, hi: null,
+      comparisons: 0, done: false,
     };
     if (extra) Object.keys(extra).forEach(function (k) { step[k] = extra[k]; });
     return step;
@@ -50,188 +53,195 @@
 
   function clampIndex(i, n) { return Math.max(0, Math.min(n, i | 0)); }
 
-  /* ---------------- list: append ---------------- */
-
-  function append(input, param) {
-    var a = input.slice();
-    var n = a.length;
-    var value = param.value;
-    var steps = [baseStep(a, { note: 'start · append ' + value })];
-    steps.push(baseStep(a, { line: 'grow', note: 'grow the list to ' + (n + 1) }));
-    a.push(value);
-    steps.push(baseStep(a, { line: 'set', place: n, value: value, note: 'append ' + value + ' at index ' + n }));
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'appended · size ' + a.length }));
-    return steps;
+  /* positions of 0..n-1, ordered by the values they point at */
+  function argsort(a) {
+    var idx = [];
+    for (var i = 0; i < a.length; i++) idx.push(i);
+    idx.sort(function (x, y) { return a[x] - a[y]; });
+    return idx;
   }
 
-  /* ---------------- list: insert at ---------------- */
+  /* ---------------- add: array push + sorted index insert ---------------- */
 
-  function insertAt(input, param) {
+  function add(input, param) {
     var a = input.slice();
-    var n = a.length;
-    var index = clampIndex(param.index, n);
-    var value = param.value;
-    var steps = [baseStep(a, { note: 'start · insert ' + value + ' at ' + index })];
-    for (var i = n; i > index; i--) {
-      a[i] = a[i - 1];
-      steps.push(baseStep(a, { line: 'shift', shift: { from: i - 1, to: i }, note: 'shift a[' + (i - 1) + '] right to ' + i }));
-    }
-    a[index] = value;
-    steps.push(baseStep(a, { line: 'place', place: index, value: value, note: 'place ' + value + ' at index ' + index }));
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'inserted · size ' + a.length }));
-    return steps;
-  }
-
-  /* ---------------- list: remove ---------------- */
-
-  function remove(input, param) {
-    var a = input.slice();
-    var n = a.length;
-    if (!n) return [baseStep(a, { line: 'done', done: true, note: 'empty list' })];
-    var index = clampIndex(param.index, n - 1);
-    var steps = [baseStep(a, { note: 'start · remove index ' + index + ' (a[' + index + '] = ' + a[index] + ')' })];
-    for (var i = index; i < n - 1; i++) {
-      a[i] = a[i + 1];
-      steps.push(baseStep(a, { line: 'shift', shift: { from: i + 1, to: i }, note: 'shift a[' + (i + 1) + '] left to ' + i }));
-    }
-    a.pop();
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'removed · size ' + a.length }));
-    return steps;
-  }
-
-  /* ---------------- stack: push / pop ---------------- */
-
-  function stackPush(input, param) {
-    var a = input.slice();
-    var n = a.length;
-    var value = param.value;
-    var steps = [baseStep(a, { note: 'start · push ' + value })];
-    a.push(value);
-    steps.push(baseStep(a, { line: 'push', place: n, value: value, note: 'push ' + value + ' · top = ' + value }));
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'pushed · size ' + a.length }));
-    return steps;
-  }
-
-  function stackPop(input) {
-    var a = input.slice();
-    var n = a.length;
-    if (!n) return [baseStep(a, { line: 'done', done: true, note: 'stack empty' })];
-    var top = a[n - 1];
-    var steps = [baseStep(a, { note: 'start · pop (top = ' + top + ')' })];
-    a.pop();
-    steps.push(baseStep(a, { line: 'pop', value: top, note: 'pop ' + top + ' · new top = ' + (a.length ? a[a.length - 1] : 'empty') }));
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'popped · size ' + a.length }));
-    return steps;
-  }
-
-  /* ---------------- queue: enqueue / dequeue ---------------- */
-
-  function queueEnqueue(input, param) {
-    var a = input.slice();
-    var n = a.length;
-    var value = param.value;
-    var steps = [baseStep(a, { note: 'start · enqueue ' + value })];
-    a.push(value);
-    steps.push(baseStep(a, { line: 'enqueue', place: n, value: value, note: 'enqueue ' + value + ' at the back' }));
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'enqueued · size ' + a.length }));
-    return steps;
-  }
-
-  function queueDequeue(input) {
-    var a = input.slice();
-    var n = a.length;
-    if (!n) return [baseStep(a, { line: 'done', done: true, note: 'queue empty' })];
-    var front = a[0];
-    var steps = [baseStep(a, { note: 'start · dequeue (front = ' + front + ')' })];
-    a.shift();
-    steps.push(baseStep(a, { line: 'dequeue', value: front, note: 'dequeue ' + front + ' from the front' }));
-    steps.push(baseStep(a, { line: 'done', done: true, note: 'dequeued · size ' + a.length }));
-    return steps;
-  }
-
-  /* ---------------- index list: build + lookup ---------------- */
-
-  function indexLookup(input, param) {
-    var a = input.slice();
+    var idx = argsort(a);
     var n = a.length;
     var value = param.value;
     var comparisons = 0;
+    var steps = [baseStep(a, idx, { note: 'start · add ' + value })];
 
-    /* the index list: positions sorted by the values they point at */
-    var idx = [];
-    for (var i = 0; i < n; i++) idx.push(i);
-    idx.sort(function (x, y) { return a[x] - a[y]; });
+    /* 1. plop it on the top of the array list */
+    a.push(value);
+    steps.push(baseStep(a, idx, { line: 'append', placeArr: n, arrayTone: 'found', note: 'append ' + value + ' to the array (index ' + n + ')' }));
 
-    var steps = [baseStep(a, { note: 'start · index the list, look for ' + value, indexList: idx.slice() })];
-    steps.push(baseStep(a, { line: 'build', note: 'sort indices by value → ' + idx.join(' '), indexList: idx.slice() }));
-
-    var lo = 0, hi = n - 1;
+    /* 2. find its sorted position in the index list (binary search) */
+    var lo = 0, hi = idx.length - 1, pos = idx.length;
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
       comparisons++;
-      steps.push(baseStep(a, {
-        line: 'compare', probe: mid, lo: lo, hi: hi, indexList: idx.slice(), comparisons: comparisons,
-        note: 'compare a[' + idx[mid] + '] = ' + a[idx[mid]],
-      }));
+      steps.push(baseStep(a, idx, { line: 'search', probe: mid, probeTone: 'probe', lo: lo, hi: hi, comparisons: comparisons, note: 'compare a[' + idx[mid] + '] = ' + a[idx[mid]] }));
+      if (a[idx[mid]] < value) lo = mid + 1;
+      else { pos = mid; hi = mid - 1; }
+    }
+
+    /* 3. shift the index entries right to open the slot */
+    for (var i = idx.length; i > pos; i--) {
+      idx[i] = idx[i - 1];
+      steps.push(baseStep(a, idx, { line: 'shift', shiftIdx: { from: i - 1, to: i }, comparisons: comparisons, note: 'shift index entry ' + (i - 1) + ' → ' + i }));
+    }
+    idx[pos] = n;
+    steps.push(baseStep(a, idx, { line: 'insert', placeIdx: pos, comparisons: comparisons, note: 'insert index ' + pos + ' → array[' + n + '] = ' + value }));
+    steps.push(baseStep(a, idx, { line: 'done', comparisons: comparisons, done: true, note: 'added · size ' + a.length }));
+    return steps;
+  }
+
+  /* ---------------- remove: array unlink + index unlink ---------------- */
+
+  function remove(input, param) {
+    var a = input.slice();
+    var idx = argsort(a);
+    var n = a.length;
+    if (!n) return [baseStep(a, idx, { line: 'done', done: true, note: 'empty list' })];
+    var pos = clampIndex(param.index, n - 1);
+    var value = a[pos];
+    var steps = [baseStep(a, idx, { note: 'start · remove index ' + pos + ' (a[' + pos + '] = ' + value + ')' })];
+
+    /* 1. find the value's entry in the index list */
+    var ipos = idx.indexOf(pos);
+    steps.push(baseStep(a, idx, { line: 'find', probe: ipos, probeTone: 'probe', note: 'index entry ' + ipos + ' points at array[' + pos + '] = ' + value }));
+
+    /* 2. unlink it from the index list (shift left) */
+    for (var i = ipos; i < idx.length - 1; i++) {
+      idx[i] = idx[i + 1];
+      steps.push(baseStep(a, idx, { line: 'unlinkidx', shiftIdx: { from: i + 1, to: i }, note: 'shift index entry ' + (i + 1) + ' → ' + i }));
+    }
+    idx.pop();
+    steps.push(baseStep(a, idx, { line: 'unlinkidx', note: 'removed index entry ' + ipos }));
+
+    /* 3. unlink it from the array list (shift left) */
+    var removed = null;
+    for (var j = pos; j < n - 1; j++) {
+      a[j] = a[j + 1];
+      steps.push(baseStep(a, idx, { line: 'unlink', shiftArr: { from: j + 1, to: j }, note: 'shift a[' + (j + 1) + '] left to ' + j }));
+    }
+    removed = a.pop();
+    var finalIdx = argsort(a);
+    steps.push(baseStep(a, finalIdx, { line: 'unlink', removedArr: removed, arrayTone: null, note: 'removed ' + removed + ' from the array' }));
+    steps.push(baseStep(a, finalIdx, { line: 'done', done: true, note: 'removed · size ' + a.length }));
+    return steps;
+  }
+
+  /* ---------------- find: binary search the index list ---------------- */
+
+  function find(input, param) {
+    var a = input.slice();
+    var idx = argsort(a);
+    var n = a.length;
+    var value = param.value;
+    var comparisons = 0;
+    var lo = 0, hi = n - 1;
+    var steps = [baseStep(a, idx, { note: 'start · find ' + value, lo: lo, hi: hi })];
+
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      comparisons++;
+      steps.push(baseStep(a, idx, { line: 'compare', probe: mid, probeTone: 'probe', lo: lo, hi: hi, comparisons: comparisons, note: 'compare a[' + idx[mid] + '] = ' + a[idx[mid]] }));
       if (a[idx[mid]] === value) {
-        steps.push(baseStep(a, {
-          line: 'found', probe: mid, found: idx[mid], lo: lo, hi: hi, indexList: idx.slice(),
-          comparisons: comparisons, done: true, note: 'found ' + value + ' at data index ' + idx[mid],
+        var apos = idx[mid];
+        steps.push(baseStep(a, idx, {
+          line: 'found', probe: mid, probeTone: 'found', arrayPos: apos, arrayTone: 'found', lo: lo, hi: hi,
+          comparisons: comparisons, done: true,
+          slideOut: [{ col: 1, pos: mid, dir: 'right' }, { col: 0, pos: apos, dir: 'left' }],
+          note: 'found ' + value + ' · index ' + mid + ' → array[' + apos + ']',
         }));
         return steps;
       }
       if (a[idx[mid]] < value) lo = mid + 1; else hi = mid - 1;
-      steps.push(baseStep(a, {
-        line: 'narrow', probe: mid, lo: lo, hi: hi, indexList: idx.slice(), comparisons: comparisons,
-        note: 'narrow the index range to [' + lo + '..' + hi + ']',
-      }));
+      steps.push(baseStep(a, idx, { line: 'narrow', probe: mid, probeTone: 'probe', lo: lo, hi: hi, comparisons: comparisons, note: 'narrow the index range to [' + lo + '..' + hi + ']' }));
     }
-    steps.push(baseStep(a, {
-      line: 'done', lo: lo, hi: hi, indexList: idx.slice(), comparisons: comparisons,
-      done: true, found: null, note: value + ' is not in the list',
+    steps.push(baseStep(a, idx, { line: 'done', lo: lo, hi: hi, comparisons: comparisons, done: true, note: value + ' is not in the list' }));
+    return steps;
+  }
+
+  /* ---------------- find min / max via the sorted index ---------------- */
+
+  function extreme(input, param, wantMax) {
+    var a = input.slice();
+    var idx = argsort(a);
+    var n = a.length;
+    var steps = [baseStep(a, idx, { note: 'start · find ' + (wantMax ? 'max' : 'min') })];
+    if (!n) return [baseStep(a, idx, { line: 'done', done: true, note: 'empty list' })];
+    var ipos = wantMax ? n - 1 : 0;
+    var apos = idx[ipos];
+    steps.push(baseStep(a, idx, { line: 'read', probe: ipos, probeTone: 'probe', arrayPos: apos, arrayTone: 'probe', note: 'index[' + ipos + '] → array[' + apos + '] = ' + a[apos] }));
+    steps.push(baseStep(a, idx, {
+      line: 'found', probe: ipos, probeTone: 'found', arrayPos: apos, arrayTone: 'found', done: true,
+      slideOut: [{ col: 1, pos: ipos, dir: 'right' }, { col: 0, pos: apos, dir: 'left' }],
+      note: (wantMax ? 'max' : 'min') + ' = ' + a[apos] + ' at array[' + apos + ']',
     }));
+    return steps;
+  }
+  function findMin(input, param) { return extreme(input, param, false); }
+  function findMax(input, param) { return extreme(input, param, true); }
+
+  /* ---------------- sort: rewrite the array in index order ---------------- */
+
+  function sort(input) {
+    var a = input.slice();
+    var idx = argsort(a);
+    var n = a.length;
+    var sortedVals = idx.map(function (i) { return a[i]; });
+    var steps = [baseStep(a, idx, { note: 'start · sort by the index' })];
+    steps.push(baseStep(a, idx, { line: 'read', note: 'read the index order ' + idx.join(' ') }));
+    for (var i = 0; i < n; i++) {
+      a[i] = sortedVals[i];
+      steps.push(baseStep(a, idx, { line: 'place', placeArr: i, arrayTone: 'swap', note: 'a[' + i + '] = ' + a[i] }));
+    }
+    steps.push(baseStep(a, argsort(a), { line: 'done', done: true, note: 'sorted' }));
     return steps;
   }
 
   /* ---------------- registry ---------------- */
 
   var OPERATIONS = {
-    append: { id: 'append', label: 'append', short: 'append', group: 'list', hint: 'add a value to the end of the list', run: append },
-    insertAt: { id: 'insertAt', label: 'insert at', short: 'insert at', group: 'list', hint: 'shift values right and place a new one at an index', run: insertAt },
-    remove: { id: 'remove', label: 'remove', short: 'remove', group: 'list', hint: 'shift values left to close the gap', run: remove },
-    stackPush: { id: 'stackPush', label: 'stack push', short: 'push', group: 'stack', hint: 'push a value onto the top of the stack', run: stackPush },
-    stackPop: { id: 'stackPop', label: 'stack pop', short: 'pop', group: 'stack', hint: 'pop the top value off the stack', run: stackPop },
-    queueEnqueue: { id: 'queueEnqueue', label: 'queue enqueue', short: 'enqueue', group: 'queue', hint: 'add a value to the back of the queue', run: queueEnqueue },
-    queueDequeue: { id: 'queueDequeue', label: 'queue dequeue', short: 'dequeue', group: 'queue', hint: 'remove the value at the front of the queue', run: queueDequeue },
-    indexLookup: { id: 'indexLookup', label: 'index lookup', short: 'index', group: 'index', hint: 'sort an index list, then binary search it to find a value', run: indexLookup },
+    add: { id: 'add', label: 'add', short: 'add', group: 'list', hint: 'push onto the array, then insert into the sorted index', run: add },
+    remove: { id: 'remove', label: 'remove', short: 'remove', group: 'list', hint: 'unlink a value from the array and the index', run: remove },
+    find: { id: 'find', label: 'find', short: 'find', group: 'index', hint: 'binary search the index list, then slide the value out of both towers', run: find },
+    findMin: { id: 'findMin', label: 'find min', short: 'min', group: 'index', hint: 'the smallest value is the first index entry', run: findMin },
+    findMax: { id: 'findMax', label: 'find max', short: 'max', group: 'index', hint: 'the largest value is the last index entry', run: findMax },
+    sort: { id: 'sort', label: 'sort', short: 'sort', group: 'index', hint: 'rewrite the array in the index order', run: sort },
   };
 
-  var ORDER = ['append', 'insertAt', 'remove', 'stackPush', 'stackPop', 'queueEnqueue', 'queueDequeue', 'indexLookup'];
+  var ORDER = ['add', 'remove', 'find', 'findMin', 'findMax', 'sort'];
 
   var GROUPS = [
     { id: 'list', label: 'list' },
-    { id: 'stack', label: 'stack' },
-    { id: 'queue', label: 'queue' },
     { id: 'index', label: 'index' },
   ];
 
   /* ---------------- overlay mapping ---------------- */
 
-  function overlay(step, opts) {
-    if (!step) return { bars: {}, dim: false };
-    var bars = {};
-    var n = step.array.length;
-    if (step.shift) bars[step.shift.to] = { tone: 'swap' };
-    if (step.place != null && step.place >= 0 && step.place < n) bars[step.place] = { tone: 'found' };
-    if (step.probe != null && step.probe >= 0 && step.probe < n) bars[step.probe] = { tone: 'probe' };
-    if (step.found != null && step.found >= 0 && step.found < n) bars[step.found] = { tone: 'found' };
-    return { bars: bars, dim: !!opts && opts.dim };
+  function overlays(step) {
+    var A = {}, I = {}, SA = {}, SI = {};
+    if (!step) return { array: A, index: I, slideArray: SA, slideIndex: SI };
+    if (step.shiftArr) A[step.shiftArr.to] = { tone: 'swap' };
+    if (step.placeArr != null && step.placeArr < step.array.length) A[step.placeArr] = { tone: step.arrayTone || 'found' };
+    if (step.arrayPos != null && step.arrayTone) A[step.arrayPos] = { tone: step.arrayTone };
+    if (step.shiftIdx) I[step.shiftIdx.to] = { tone: 'swap' };
+    if (step.placeIdx != null) I[step.placeIdx] = { tone: 'found' };
+    if (step.probe != null && step.probeTone) I[step.probe] = { tone: step.probeTone };
+    (step.slideOut || []).forEach(function (s) {
+      if (s.col === 0) SA[s.pos] = { dir: s.dir }; else SI[s.pos] = { dir: s.dir };
+    });
+    return { array: A, index: I, slideArray: SA, slideIndex: SI };
   }
 
   Lab.dataStructures = {
     OPERATIONS: OPERATIONS,
     ORDER: ORDER,
     GROUPS: GROUPS,
-    overlay: overlay,
+    overlays: overlays,
+    argsort: argsort,
   };
 })();
