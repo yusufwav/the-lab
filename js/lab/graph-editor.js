@@ -983,7 +983,7 @@
             entry.tone = spec.tone;
             entry.colour = spec.colour;
             entry.on = Math.min(entry.on, 0.45);
-            if (spec.tone === 'current' || spec.tone === 'target' || spec.tone === 'conflict') entry.born = now;
+            if (spec.tone === 'current' || spec.tone === 'target' || spec.tone === 'conflict' || spec.tone === 'warn') entry.born = now;
           }
           entry.on = approach(entry.on, spec ? 1 : 0, 13, step);
           if (!spec && entry.on < 0.004) { overlayAnim.delete(key); return; }
@@ -993,11 +993,13 @@
           var color = spec.colour
             || (spec.classIndex != null ? Lab.ui.classColour(spec.classIndex)
               : tone === 'target' || tone === 'conflict' ? pal.danger
+              : tone === 'warn' ? '#e0a33c'
               : tone === 'sideB' ? Lab.ui.CLASS_COLOURS[1]
               : tone === 'sideA' ? Lab.ui.CLASS_COLOURS[0]
               : tone === 'visited' ? pal.muted
               : pal.accent);
-          var scale = tone === 'current' ? 1.2 : tone === 'frontier' ? 1.08 : tone === 'conflict' ? 1.14 : 1;
+          var scale = tone === 'current' ? 1.2 : tone === 'frontier' ? 1.08
+            : tone === 'conflict' ? 1.14 : tone === 'warn' ? 1.14 : 1;
           /* one-shot bloom when the node becomes the current one */
           var bloom = 0;
           if (!quiet && entry.born) {
@@ -1008,7 +1010,7 @@
 
           ctx.save();
           ctx.globalAlpha = entry.on;
-          if (tone === 'current' || tone === 'target' || tone === 'conflict') {
+          if (tone === 'current' || tone === 'target' || tone === 'conflict' || tone === 'warn') {
             ctx.shadowColor = color;
             ctx.shadowBlur = 8 + bloom * 12;
           }

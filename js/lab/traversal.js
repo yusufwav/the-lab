@@ -60,6 +60,7 @@
       flow: null,
       colors: null,
       conflict: false,
+      warn: null,
       note: '',
     }, extra || {});
   }
@@ -965,11 +966,21 @@
             note: 'colour ' + label(g, n) + ' with ' + colors.get(n),
           });
         } else if (colors.get(n) === colors.get(id)) {
-          /* not bipartite: the whole graph goes red, nodes and links alike, so
-             the conflict is impossible to miss */
+          var clash = g.edgeBetween(id, n);
+          /* show the check that fails before the verdict: the edge is drawn as
+             the connection being made, the far vertex takes a third colour, and
+             only on the next step does the whole graph go red */
+          steps.push(base('conflict-check', {
+            node: n,
+            from: id,
+            edge: clash ? clash.id : null,
+            colors: Object.fromEntries(colors),
+            warn: n,
+            note: 'check ' + label(g, id) + '—' + label(g, n) + ' · both are colour ' + colors.get(id),
+          }));
           steps.push(base('done', {
             node: n,
-            edge: (g.edgeBetween(id, n) || {}).id || null,
+            edge: clash ? clash.id : null,
             colors: Object.fromEntries(colors),
             conflict: true,
             note: 'not bipartite · ' + label(g, id) + '—' + label(g, n) + ' sits inside one class',
@@ -1165,7 +1176,10 @@
 
     /* precedence: rejected beats tree beats candidate */
     if (step.edge && step.type !== 'reject') {
-      edges[step.edge] = { tone: step.type === 'consider' ? 'candidate' : 'tree', draw: 1 };
+      edges[step.edge] = {
+        tone: (step.type === 'consider' || step.type === 'conflict-check') ? 'candidate' : 'tree',
+        draw: 1,
+      };
     }
     (step.treeEdges || []).forEach(function (id) { edges[id] = { tone: 'tree', draw: 1 }; });
     (step.rejectedEdges || []).forEach(function (id) { edges[id] = { tone: 'skip' }; });
@@ -1187,6 +1201,10 @@
     }
 
     if (step.node && step.type !== 'done') nodes[step.node] = { tone: 'current' };
+
+    /* the vertex the failing check lands on takes a third colour, and it wins
+       over the generic current highlight */
+    if (step.warn) nodes[step.warn] = { tone: 'warn' };
 
     if (badges) {
       Object.keys(nodes).forEach(function (id) {
