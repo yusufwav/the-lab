@@ -24,7 +24,7 @@ switches to a lighter main-thread loop under `file://`, because workers and
 
 ```
 index.html              landing page, lab cards
-labs/                   one page per laboratory, plus the toolboxes
+labs/                   one page per laboratory
   graph-theory.html       the graph theory laboratory
   graph-builder.html      toolbox 01 · draw and inspect
   traversal.html          toolbox 02 · search and replay
@@ -42,20 +42,33 @@ GOAL-FOR-AI-AGENT.md    the design brief this is built against
 
 ## the experiment layer
 
-`js/lab/` is split so a new laboratory never has to touch an existing one:
+`js/lab/` is grouped by what each file belongs to, so a new laboratory never
+has to touch an existing one:
 
-| file | role |
-| --- | --- |
-| `registry.js` | domain-agnostic property engine — evaluate, subscribe, report |
-| `ui.js` | canvas stage, property panel, palette, class-colour palette, toasts |
-| `graph.js` | pure graph model, algorithms, and the preset catalogue |
-| `graph-properties.js` | the 23 graph properties, in 6 groups |
-| `traversal.js` | pure step generators for the 13 graph processes |
-| `graph-editor.js` | canvas editor: gestures, drawing, eased overlay layer |
-| `graph-preview.js` | non-interactive eye candy for the lab bench |
-| `traversal-preview.js` | the same, for search |
-| `shark-bg.js` | the ASCII shark ocean, rendered in a worker |
-| `experiments/*.js` | the two toolboxes, composition only |
+```
+js/lab/
+  shared/                   used by every laboratory
+    registry.js             domain-agnostic property engine
+    ui.js                   canvas stage, property panel, palette, toasts
+    shark-bg.js             the ASCII ocean driver
+    vendor/ascii-sharks.js  the vendored engine it drives
+  graph-theory-lab/         everything specific to this lab
+    graph.js                pure model, algorithms, preset catalogue
+    graph-properties.js     the 23 graph properties, in 6 groups
+    traversal.js            pure step generators for the 13 processes
+    graph-editor.js         canvas editor + eased overlay layer
+    graph-preview.js        eye candy for the bench
+    traversal-preview.js    the same, for search
+    experiments/            the toolbox compositions
+      graph-builder.js
+      traversal.js
+```
+
+Engine files sit at the lab root, compositions under `experiments/`, and
+third-party code under `vendor/`. That is why there are two `traversal.js`
+files — one is the engine, the other the toolbox that mounts it — and why
+`shark-bg.js` (the driver) and `vendor/ascii-sharks.js` (the simulation) are
+both kept.
 
 Nothing below `experiments/` knows what a page is. Swapping the property pack
 for a numerical-methods one would leave the panel working unchanged.

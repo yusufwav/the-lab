@@ -1,25 +1,58 @@
 # lab modules
 
-The experiment layer is split into small, independent pieces. The graph-theory
-bench is the first client; the algorithms and numerical-methods labs can reuse
-the same parts without importing the graph-theory page.
+The experiment layer is split into small, independent pieces, grouped by what
+they belong to:
+
+```
+js/lab/
+  shared/                 used by every laboratory
+    registry.js           domain-agnostic property engine
+    ui.js                 canvas stage, property panel, palette, toasts
+    shark-bg.js           the ASCII ocean driver
+    vendor/ascii-sharks.js  the vendored simulation engine it drives
+  graph-theory-lab/       everything specific to the graph theory lab
+    graph.js              pure model, algorithms, preset catalogue
+    graph-properties.js   the 23 graph properties
+    traversal.js          pure step generators for the 13 processes
+    graph-editor.js       canvas editor + eased overlay layer
+    graph-preview.js      eye candy for the bench
+    traversal-preview.js  the same, for search
+    experiments/          the toolbox compositions
+      graph-builder.js
+      traversal.js
+```
+
+A new laboratory gets its own `graph-theory-lab`-style folder with the same
+shape: engine files at the root, `experiments/` for the toolbox compositions,
+and a `vendor/` of its own if it needs a third-party dependency. Nothing shared
+moves into a lab folder, and nothing lab-specific moves into `shared/`.
 
 ## pieces
 
 | file | role | knows about graphs? |
 | --- | --- | --- |
-| `registry.js` | domain-agnostic property engine. Add, remove, evaluate and subscribe to property definitions. | no |
-| `ui.js` | canvas stage, live property panel, theme-aware palette helpers, class-colour palette, toast bridge. | no |
+| `shared/registry.js` | domain-agnostic property engine. Add, remove, evaluate and subscribe to property definitions. | no |
+| `shared/ui.js` | canvas stage, live property panel, theme-aware palette helpers, class-colour palette, toast bridge. | no |
+| `shared/shark-bg.js` | fixed full-viewport ASCII shark ocean (theme-aware, worker/OffscreenCanvas when available) for experiment pages; drives the vendored engine. | no |
+| `shared/vendor/ascii-sharks.js` | vendored AsciiSharks simulation engine used by `shark-bg.js`. Third-party, so it lives in `vendor/`. | no |
 | `graph.js` | pure graph model and algorithms: vertices, edges, weights, edge direction, BFS/DFS helpers, components, cycles, Euler, Hamilton, colouring, diameter, a preset catalogue (small structural graphs, bigger ones, and directed networks) with `presets({ tags })` so each experiment picks its own slice. `preset(name, { weighted: true })` gives every undirected edge a stable 1–9 cost. | yes, but no DOM |
 | `graph-properties.js` | the graph property pack consumed by `registry.js`. | yes |
-| `traversal.js` | pure step generators for the MAPV101 graph processes: bfs, dfs, topological, dijkstra, critical path, levels/eccentricity, prim, kruskal, eulerian, hamiltonian, max flow, bipartite. Each step is a full snapshot, so a run can be scrubbed either way. | yes, but no DOM |
+| `traversal.js` | pure step generators for the MAPV101 graph processes: bfs, dfs, topological, dijkstra, critical path, levels/eccentricity, prim, kruskal, eulerian, hamiltonian, max flow, bipartite, chromatic. Each step is a full snapshot, so a run can be scrubbed either way. | yes, but no DOM |
 | `graph-editor.js` | reusable canvas editor: select, add, connect, delete, drag, weights, undo, focus witnesses, grid snap, non-interactive mode, and a generic eased overlay layer. | yes, but no page |
 | `graph-preview.js` | non-interactive eye-candy: mounts the editor with input off and autoplays random graphs/focus on a loop. | yes, but no page |
-| `traversal-preview.js` | the same idea for search: autoplays real bfs/dfs/dijkstra runs through the shared overlay mapping. | yes, but no page |
-| `shark-bg.js` | fixed full-viewport ASCII shark ocean (theme-aware, worker/OffscreenCanvas when available) for experiment pages; uses the vendored engine. | no |
-| `vendor/ascii-sharks.js` | vendored AsciiSharks engine used by `shark-bg.js`. | no |
+| `traversal-preview.js` | the same idea for search: autoplays real process runs through the shared overlay mapping. | yes, but no page |
 | `experiments/graph-builder.js` | the toolbox: a full-size graph canvas with floating tools/properties panels. | yes |
-| `experiments/traversal.js` | the traversal toolbox: pick a search, pick a source vertex, then play, step or reset through the run. | yes |
+| `experiments/traversal.js` | the traversal toolbox: pick a process, pick the route ends, then play, step or reset. | yes |
+
+There are deliberately two `traversal.js` files, in different layers:
+`graph-theory-lab/traversal.js` is the **engine** (pure functions, no DOM) and
+`graph-theory-lab/experiments/traversal.js` is the **toolbox** that mounts it.
+The same split applies to every experiment: engine at the lab root, composition
+under `experiments/`.
+
+Likewise `shark-bg.js` and `vendor/ascii-sharks.js` are not duplicates:
+`shark-bg.js` is the driver (worker lifecycle, themes, keep-out layout, the
+glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 
 The DOM entry points are `[data-experiment="graph-builder"]` and
 `[data-experiment="traversal"]`. Each toolbox renders the whole workbench inside
