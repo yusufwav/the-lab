@@ -412,7 +412,7 @@
       introRaf = requestAnimationFrame(frame);
     }
 
-    if (textWrap) textWrap.style.width = (INTRO_TEXT.length + 1) + 'ch';
+    if (textEl) textEl.style.width = (INTRO_TEXT.length + 1) + 'ch';
     intro.hidden = false;
     resize();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
