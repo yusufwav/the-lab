@@ -431,6 +431,8 @@
       editor.setDirectionMode(directionOn);
       var b = root.querySelector('[data-toggle="direction"]');
       if (b) b.setAttribute('aria-pressed', String(directionOn));
+      rebuild(false);
+      renderRoute();
       renderHud();
     }
 

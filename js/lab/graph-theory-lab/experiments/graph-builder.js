@@ -70,7 +70,7 @@
             '<div class="exp-tools-col">' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="grid" aria-pressed="false"><span class="exp-tool-label">grid snap</span></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="weights" aria-pressed="false"><span class="exp-tool-label">weights</span></button>' +
-              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="degrees" aria-pressed="false"><span class="exp-tool-label">degrees</span></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-toggle="badges" aria-pressed="false"><span class="exp-tool-label">badges</span></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="direction" aria-pressed="false"><span class="exp-tool-label">direction</span></button>' +
             '</div>' +
             '<p class="exp-group-label">preset</p>' +
@@ -262,7 +262,7 @@
           weightsOn = !weightsOn;
           editor.setShowWeights(weightsOn);
           toggle.setAttribute('aria-pressed', String(weightsOn));
-        } else if (which === 'degrees') {
+        } else if (which === 'badges') {
           degreesOn = !degreesOn;
           editor.setShowDegrees(degreesOn);
           toggle.setAttribute('aria-pressed', String(degreesOn));

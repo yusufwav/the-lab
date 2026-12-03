@@ -419,6 +419,8 @@
       editor.setDirectionMode(directionOn);
       var b = root.querySelector('[data-toggle="direction"]');
       if (b) b.setAttribute('aria-pressed', String(directionOn));
+      rebuild(false);
+      renderRoute();
       renderHud();
     }
 
@@ -555,6 +557,10 @@
     onMode();
     updateStats();
     presetEl.value = 'project';
+    directionOn = true;
+    editor.setDirectionMode(true);
+    var dirBtn = root.querySelector('[data-toggle="direction"]');
+    if (dirBtn) dirBtn.setAttribute('aria-pressed', 'true');
     source = editor.graph().vertices.length ? editor.graph().vertices[0].id : null;
     rebuild(false);
     renderRoute();
