@@ -52,6 +52,7 @@ js/lab/
   shared/                   used by every laboratory
     registry.js             domain-agnostic property engine
     ui.js                   canvas stage, property panel, palette, toasts
+    preset-picker.js        the preset chooser window (group tiles -> preset tiles)
     shark-bg.js             the ASCII ocean driver
     vendor/ascii-sharks.js  the vendored engine it drives
   graph-theory-lab/         everything specific to this lab

@@ -8,6 +8,7 @@ js/lab/
   shared/                 used by every laboratory
     registry.js           domain-agnostic property engine
     ui.js                 canvas stage, property panel, palette, toasts
+    preset-picker.js      the preset chooser window (group tiles -> preset tiles)
     shark-bg.js           the ASCII ocean driver
     vendor/ascii-sharks.js  the vendored simulation engine it drives
   graph-theory-lab/       everything specific to the graph theory lab
@@ -110,6 +111,8 @@ Lab.graph.presets({ tags: ['theorem'] }) // the theorems toolbox: the full catal
 Lab.graph.presets({ tags: ['network'] }) // the networks toolbox: dags and flow networks
 Lab.graph.presets()                      // the traversal toolbox: everything
 ```
+
+The toolboxes don't show this as a dropdown: `shared/preset-picker.js` opens a window of group tiles (general, theorems, traversal, networks - each using the experiment's own card illustration); choosing a group animates to that group's presets, each drawn as a small generated SVG of the graph's shape.
 
 Tags are `basic`, `big`, `directed`, `theorem` and `network`. The builder takes the small
 structural graphs and leaves the large ones and the directed networks to

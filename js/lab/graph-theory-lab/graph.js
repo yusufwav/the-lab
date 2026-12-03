@@ -1084,6 +1084,38 @@
       g.addEdge(l2, r2); g.addEdge(l2, r3);
       g.addEdge(l3, r3); g.addEdge(l3, r4);
       g.addEdge(l4, r4); g.addEdge(l4, r0);
+    } else if (name === 'bipartite2') {
+      /* K2,3: a complete bipartite graph with parts of size 2 and 3 */
+      const left = [[0.3, 0.35], [0.3, 0.65]];
+      const right = [[0.7, 0.25], [0.7, 0.5], [0.7, 0.75]];
+      left.forEach((p) => g.addVertex(p[0], p[1]));
+      right.forEach((p) => g.addVertex(p[0], p[1]));
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) g.addEdge(g.vertices[i].id, g.vertices[2 + j].id);
+    } else if (name === 'components') {
+      /* three connected pieces: two triangles and an isolated vertex */
+      const spots = [[0.2, 0.28], [0.33, 0.5], [0.2, 0.72], [0.67, 0.28], [0.8, 0.5], [0.67, 0.72], [0.5, 0.9]];
+      spots.forEach((p) => g.addVertex(p[0], p[1]));
+      const v = g.vertices.map((x) => x.id);
+      g.addEdge(v[0], v[1]); g.addEdge(v[1], v[2]); g.addEdge(v[2], v[0]);
+      g.addEdge(v[3], v[4]); g.addEdge(v[4], v[5]); g.addEdge(v[5], v[3]);
+    } else if (name === 'faces') {
+      /* a 2 x 3 lattice: planar, with several bounded faces */
+      const xs = [0.2, 0.5, 0.8], ys = [0.33, 0.66];
+      ys.forEach((y) => xs.forEach((x) => g.addVertex(x, y)));
+      const at = (r, c) => g.vertices[r * 3 + c].id;
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+        if (c < 2) g.addEdge(at(r, c), at(r, c + 1));
+        if (r < 1) g.addEdge(at(r, c), at(r + 1, c));
+      }
+    } else if (name === 'tree2') {
+      /* a balanced binary tree of depth two: seven vertices */
+      g.addVertex(0.5, 0.12);
+      g.addVertex(0.3, 0.45); g.addVertex(0.7, 0.45);
+      [[0.18, 0.8], [0.42, 0.8], [0.58, 0.8], [0.82, 0.8]].forEach((p) => g.addVertex(p[0], p[1]));
+      const v = g.vertices.map((x) => x.id);
+      g.addEdge(v[0], v[1]); g.addEdge(v[0], v[2]);
+      g.addEdge(v[1], v[3]); g.addEdge(v[1], v[4]);
+      g.addEdge(v[2], v[5]); g.addEdge(v[2], v[6]);
     } else if (name === 'random') {
       const n = 7;
       for (let i = 0; i < n; i++) {
@@ -1167,6 +1199,10 @@
     { id: 'house', label: 'house', tags: ['theorem'] },
     { id: 'random', label: 'random · 7 vertices', tags: ['basic', 'theorem'] },
     { id: 'random12', label: 'random · 12 vertices', tags: ['big', 'theorem'] },
+    { id: 'bipartite2', label: 'bipartite · K2,3', tags: ['basic'] },
+    { id: 'components', label: 'components · 3 pieces', tags: ['basic'] },
+    { id: 'faces', label: 'faces · 2 × 3 grid', tags: ['basic'] },
+    { id: 'tree2', label: 'tree · binary depth 2', tags: ['basic'] },
     { id: 'dag', label: 'dag · directed', tags: ['directed', 'theorem', 'network'] },
     { id: 'flow', label: 'flow · network', tags: ['directed', 'theorem', 'network'] },
     { id: 'network', label: 'network · 10 vertices', tags: ['directed', 'big', 'theorem', 'network'] },

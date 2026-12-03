@@ -107,7 +107,7 @@
               '<button type="button" class="exp-tool exp-tool-wide" data-toggle="direction" aria-pressed="false"><span class="exp-tool-label">direction</span></button>' +
             '</div>' +
             '<p class="exp-group-label">preset</p>' +
-            '<select class="exp-select-full" data-preset aria-label="load a preset graph">' + options + '</select>' +
+            '<button type="button" class="exp-select-full exp-preset-pick" data-preset-pick aria-label="load a preset graph"><span data-preset-label>preset</span></button>' +
           '</div>' +
         '</aside>' +
 
@@ -152,7 +152,29 @@
     var workbench = root.querySelector('.exp-workbench');
     var canvas = root.querySelector('[data-canvas]');
     var propsEl = root.querySelector('[data-props]');
-    var presetEl = root.querySelector('[data-preset]');
+    var presetEl = root.querySelector('[data-preset-pick]');
+    var currentPreset = 'starter';
+
+    function setPresetLabel(id) {
+      var p = null;
+      for (var i = 0; i < Lab.graph.PRESET_CATALOG.length; i++) {
+        if (Lab.graph.PRESET_CATALOG[i].id === id) { p = Lab.graph.PRESET_CATALOG[i]; break; }
+      }
+      var lbl = root.querySelector('[data-preset-label]');
+      if (lbl) lbl.textContent = p ? p.label : 'preset';
+    }
+
+    function loadPreset(id) {
+      if (!id) return;
+      var next = id === 'empty' ? new Lab.graph.Graph() : Lab.graph.preset(id, { weighted: true });
+      source = null;
+      editor.setGraph(next, { type: 'preset', label: id });
+    }
+
+    function openPresetPicker() {
+      if (!Lab.presetPicker) return;
+      Lab.presetPicker.open({ current: currentPreset, onSelect: function (id) { loadPreset(id); } });
+    }
     var speedEl = root.querySelector('[data-speed]');
     var statN = root.querySelector('[data-stat-n]');
     var statM = root.querySelector('[data-stat-m]');
@@ -496,7 +518,7 @@
 
     function onGraphChange(graph, change) {
       if (change.type === 'move') { updateStats(); renderHud(); return; }
-      presetEl.value = change.type === 'preset' ? (change.label || '') : '';
+      if (change.type === 'preset') { currentPreset = change.label || ''; setPresetLabel(currentPreset); }
       var focused = panel.getFocus();
       lastResults = registry.evaluate(editor.graph(), {});
       panel.update(lastResults, focused);
@@ -579,13 +601,7 @@
       }
     });
 
-    presetEl.addEventListener('change', function () {
-      var id = presetEl.value;
-      if (!id) return;
-      var next = id === 'empty' ? new Lab.graph.Graph() : Lab.graph.preset(id, { weighted: true });
-      source = null;
-      editor.setGraph(next, { type: 'preset', label: id });
-    });
+    presetEl.addEventListener('click', function () { openPresetPicker(); });
 
     speedEl.addEventListener('change', function () {
       speed = speedEl.value;
@@ -634,7 +650,7 @@
 
     onMode();
     updateStats();
-    presetEl.value = 'starter';
+    currentPreset = 'starter'; setPresetLabel(currentPreset);
     source = editor.graph().vertices.length ? editor.graph().vertices[0].id : null;
     lastResults = registry.evaluate(editor.graph(), {});
     panel.update(lastResults, null);
