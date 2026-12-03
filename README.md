@@ -72,7 +72,7 @@ js/lab/
       theorems.js
       networks.js
   algorithms-lab/         everything specific to the algorithms lab
-    sorting.js            pure step generators (bubble, selection, insertion)
+    sorting.js            pure step generators (six sorting algorithms)
     sorting-code.js       the source listings, one per language
     sorting-properties.js the sorting property pack
     array-editor.js       canvas bar view + eased tone overlay
@@ -137,8 +137,8 @@ network: Edmonds-Karp augmenting paths, the residual graph, the min cut, the
 max-flow min-cut theorem, bipartite matching through flows, and min-cost flow.
 The flow processes take a start and end from the user, like the traversal routes.
 
-**sorting** — the algorithms lab's first toolbox. Run bubble, selection or
-insertion sort on an array and watch every comparison, swap and shift, with the
+**sorting** — the algorithms lab's first toolbox. Run bubble, selection, insertion, merge, quick or
+heap sort on an array and watch every comparison, swap and shift, with the
 live properties (comparisons, writes, inversions, sorted, locked-in-place). A
 source window in the corner shows the routine in C#, Rust, JavaScript, Python,
 MATLAB or R (default C#) and highlights the exact line each step runs; playback

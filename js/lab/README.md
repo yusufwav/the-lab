@@ -27,7 +27,7 @@ js/lab/
       theorems.js
       networks.js
   algorithms-lab/         everything specific to the algorithms lab
-    sorting.js            pure step generators (bubble, selection, insertion)
+    sorting.js            pure step generators (six sorting algorithms)
     sorting-code.js       the source listings, one per language
     sorting-properties.js the sorting property pack
     array-editor.js       canvas bar view + eased tone overlay
@@ -290,7 +290,7 @@ for an array being sorted. The bars glide to each snapshot; the compared,
 swapped, shifted, key and minimum positions light up, and the source line that
 produced the current state is highlighted in the panel.
 
-- **algorithm** — bubble, selection, insertion (`1`–`3`).
+- **algorithm** — bubble, selection, insertion, merge, quick, heap (`1`–`6`).
 - **input** — random, nearly sorted, sorted, reversed, few unique; regenerate
   (`s`) for a fresh array of the current arrangement.
 - **drag** — grab any bar and drop it elsewhere to reorder the array by hand; the

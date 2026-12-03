@@ -252,6 +252,184 @@
     return steps;
   }
 
+  /* ---------------- merge sort ---------------- */
+
+  function merge(input) {
+    var a = input.slice();
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+    var writes = 0;
+    var buf = a.slice();
+
+    steps.push(baseStep(a, { note: 'start' }));
+
+    function sort(lo, hi) {
+      if (hi - lo <= 1) return;
+      var mid = (lo + hi) >> 1;
+      sort(lo, mid);
+      sort(mid, hi);
+      steps.push(baseStep(a, {
+        line: 'merge', compare: [lo, hi - 1], comparisons: comparisons, writes: writes,
+        note: 'merge a[' + lo + '..' + (hi - 1) + ']',
+      }));
+      var i = lo, j = mid, k = lo;
+      while (i < mid && j < hi) {
+        comparisons++;
+        steps.push(baseStep(a, {
+          line: 'compare', compare: [i, j], comparisons: comparisons, writes: writes,
+          note: 'compare a[' + i + '] and a[' + j + ']',
+        }));
+        if (a[i] <= a[j]) buf[k++] = a[i++]; else buf[k++] = a[j++];
+      }
+      while (i < mid) buf[k++] = a[i++];
+      while (j < hi) buf[k++] = a[j++];
+      for (var t = lo; t < hi; t++) {
+        a[t] = buf[t];
+        writes++;
+        steps.push(baseStep(a, {
+          line: 'copy', compare: [t], comparisons: comparisons, writes: writes,
+          note: 'write a[' + t + '] = ' + a[t],
+        }));
+      }
+    }
+
+    sort(0, n);
+    steps.push(baseStep(a, {
+      line: 'done', sortedPrefix: n, comparisons: comparisons, writes: writes,
+      note: 'sorted', done: true,
+    }));
+    return steps;
+  }
+
+  /* ---------------- quick sort ---------------- */
+
+  function quick(input) {
+    var a = input.slice();
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+    var writes = 0;
+
+    steps.push(baseStep(a, { note: 'start' }));
+
+    function sort(lo, hi) {
+      if (lo >= hi) return;
+      var pivot = a[hi];
+      steps.push(baseStep(a, {
+        line: 'pivot', key: hi, compare: [hi], comparisons: comparisons, writes: writes,
+        note: 'pivot = a[' + hi + '] = ' + pivot,
+      }));
+      var i = lo - 1;
+      for (var j = lo; j < hi; j++) {
+        comparisons++;
+        steps.push(baseStep(a, {
+          line: 'compare', key: hi, compare: [j, hi], comparisons: comparisons, writes: writes,
+          note: 'compare a[' + j + '] with pivot ' + pivot,
+        }));
+        if (a[j] < pivot) {
+          i++;
+          if (i !== j) {
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+            writes++;
+            steps.push(baseStep(a, {
+              line: 'swap', key: hi, swap: [i, j], comparisons: comparisons, writes: writes,
+              note: 'swap a[' + i + '] and a[' + j + ']',
+            }));
+          }
+        }
+      }
+      if (i + 1 !== hi) {
+        var t2 = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t2;
+        writes++;
+        steps.push(baseStep(a, {
+          line: 'swap', key: hi, swap: [i + 1, hi], comparisons: comparisons, writes: writes,
+          note: 'swap pivot into a[' + (i + 1) + ']',
+        }));
+      }
+      var p = i + 1;
+      steps.push(baseStep(a, {
+        line: 'place', key: p, compare: [p], comparisons: comparisons, writes: writes,
+        note: 'pivot a[' + p + '] is in place',
+      }));
+      sort(lo, p - 1);
+      sort(p + 1, hi);
+    }
+
+    sort(0, n - 1);
+    steps.push(baseStep(a, {
+      line: 'done', sortedPrefix: n, comparisons: comparisons, writes: writes,
+      note: 'sorted', done: true,
+    }));
+    return steps;
+  }
+
+  /* ---------------- heap sort ---------------- */
+
+  function heap(input) {
+    var a = input.slice();
+    var n = a.length;
+    var steps = [];
+    var comparisons = 0;
+    var writes = 0;
+    var sortedSuffix = 0;
+
+    steps.push(baseStep(a, { note: 'start' }));
+
+    function sift(root, size) {
+      while (true) {
+        var l = 2 * root + 1, r = 2 * root + 2, big = root;
+        if (l < size) {
+          comparisons++;
+          steps.push(baseStep(a, {
+            line: 'compare', compare: [l, big], comparisons: comparisons, writes: writes,
+            sortedSuffix: sortedSuffix, note: 'compare a[' + l + '] and a[' + big + ']',
+          }));
+          if (a[l] > a[big]) big = l;
+        }
+        if (r < size) {
+          comparisons++;
+          steps.push(baseStep(a, {
+            line: 'compare', compare: [r, big], comparisons: comparisons, writes: writes,
+            sortedSuffix: sortedSuffix, note: 'compare a[' + r + '] and a[' + big + ']',
+          }));
+          if (a[r] > a[big]) big = r;
+        }
+        if (big === root) break;
+        var t = a[root]; a[root] = a[big]; a[big] = t;
+        writes++;
+        steps.push(baseStep(a, {
+          line: 'swap', swap: [root, big], comparisons: comparisons, writes: writes,
+          sortedSuffix: sortedSuffix, note: 'swap a[' + root + '] and a[' + big + ']',
+        }));
+        root = big;
+      }
+    }
+
+    for (var i = (n >> 1) - 1; i >= 0; i--) {
+      steps.push(baseStep(a, {
+        line: 'heapify', compare: [i], comparisons: comparisons, writes: writes,
+        note: 'heapify a[' + i + ']',
+      }));
+      sift(i, n);
+    }
+    for (var end = n - 1; end > 0; end--) {
+      var t3 = a[0]; a[0] = a[end]; a[end] = t3;
+      writes++;
+      sortedSuffix = n - end;
+      steps.push(baseStep(a, {
+        line: 'swap', swap: [0, end], comparisons: comparisons, writes: writes,
+        sortedSuffix: sortedSuffix, note: 'swap a[0] and a[' + end + '] · fixed',
+      }));
+      sift(0, end);
+    }
+    steps.push(baseStep(a, {
+      line: 'done', sortedPrefix: n, sortedSuffix: n, comparisons: comparisons, writes: writes,
+      note: 'sorted', done: true,
+    }));
+    return steps;
+  }
+
   /* ---------------- registry ---------------- */
 
   var ALGORITHMS = {
@@ -270,9 +448,24 @@
       hint: 'grow a sorted prefix, shifting larger values right',
       run: insertion,
     },
+    merge: {
+      id: 'merge', label: 'merge sort', short: 'merge', group: 'sort',
+      hint: 'split, sort each half, then merge the sorted runs',
+      run: merge,
+    },
+    quick: {
+      id: 'quick', label: 'quick sort', short: 'quick', group: 'sort',
+      hint: 'partition around a pivot, then sort each side',
+      run: quick,
+    },
+    heap: {
+      id: 'heap', label: 'heap sort', short: 'heap', group: 'sort',
+      hint: 'build a max heap, then pop the maximum into place',
+      run: heap,
+    },
   };
 
-  var ORDER = ['bubble', 'selection', 'insertion'];
+  var ORDER = ['bubble', 'selection', 'insertion', 'merge', 'quick', 'heap'];
 
   /* ---------------- overlay mapping ----------------
    * Turn a step into the per-position tones the canvas eases toward. Later
