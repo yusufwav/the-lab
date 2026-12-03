@@ -26,6 +26,13 @@ js/lab/
       traversal.js
       theorems.js
       networks.js
+  algorithms-lab/         everything specific to the algorithms lab
+    sorting.js            pure step generators (bubble, selection, insertion)
+    sorting-properties.js the sorting property pack
+    array-editor.js       canvas bar view + eased tone overlay
+    preview-cycle.js      one box cycling through the algorithms
+    experiments/
+      sorting.js
 ```
 
 A new laboratory gets its own `graph-theory-lab`-style folder with the same
@@ -65,8 +72,8 @@ Likewise `shark-bg.js` and `vendor/ascii-sharks.js` are not duplicates:
 glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 
 The DOM entry points are `[data-experiment="graph-builder"]`,
-`[data-experiment="traversal"]` and `[data-experiment="theorems"]` and
-`[data-experiment="networks"]`. Each toolbox
+`[data-experiment="traversal"]`, `[data-experiment="theorems"]`,
+`[data-experiment="networks"]` and `[data-experiment="sorting"]`. Each toolbox
 renders the whole workbench inside that element, so the experiment pages contain
 no experiment markup.
 
@@ -274,6 +281,30 @@ panel. Pick one, then play, step or scrub:
 The flow processes (max flow, residual, min cut, max-flow min-cut, min-cost)
 take a **start** and an **end** from the user, exactly like the traversal routes.
 
+## the sorting toolbox
+
+`labs/sorting.html` mounts `[data-experiment="sorting"]`. It reuses the whole
+shell — panels, glass, shark background, property legend — and swaps the subject
+for an array being sorted. The bars glide to each snapshot; the compared,
+swapped, shifted, key and minimum positions light up, and the source line that
+produced the current state is highlighted in the panel.
+
+- **algorithm** — bubble, selection, insertion (`1`–`3`).
+- **input** — random, nearly sorted, sorted, reversed, few unique; regenerate
+  (`s`) for a fresh array of the current arrangement.
+- **size** — 8 to 24 elements.
+- **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
+- **speed** — slow / normal / fast.
+- **source** — the implementation, with the running line highlighted.
+- **properties** (right panel) — elements, distinct values, permutation 1..n,
+  comparisons, writes, sorted, inversions, locked-in-place and finished. The
+  current operation sits above the list.
+
+The engine is `algorithms-lab/sorting.js` (pure `run(array) -> step[]`, plus
+input arrangements and an `overlay(step)` mapping); `array-editor.js` is the
+reusable eased bar view; `sorting-properties.js` is the registry pack. The lab
+bench runs `preview-cycle.js`, a non-interactive loop through the algorithms.
+
 ## experiment page background
 
 Experiment pages use the shared shark background. Add to any experiment page:
@@ -395,7 +426,9 @@ panel.update(registry.evaluate(currentFunction), null);
 ```
 
 The panel, status dots, counters, focus behaviour and theme handling are shared,
-so a numerical-methods bench looks and behaves like this one.
+so a numerical-methods bench looks and behaves like this one. The algorithms
+lab is the first non-graph consumer: `algorithms-lab/sorting-properties.js`
+does exactly this, passing a sort-state subject to `evaluate`.
 
 ## conventions
 

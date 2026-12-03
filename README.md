@@ -30,16 +30,17 @@ labs/                   one page per laboratory
   traversal.html          toolbox 02 · search and replay
   theorems.html           toolbox 03 · the theorems, verified
   networks.html           toolbox 04 · scheduling and flows
+  sorting.html            toolbox 05 · sorting trace
   mechanics.html          laboratory shell (experiment pending)
   numerical-methods.html  laboratory shell (experiment pending)
-  algorithms.html         laboratory shell (experiment pending)
+  algorithms.html         the algorithms laboratory (sorting live)
 js/site.js              site chrome: theme, command menu, intro, scramble
 js/lab/                 the experiment layer (see below)
 styles/site.css         design system and utilities
 styles/custom.css       the lab's own extensions
 assets/previews/        one illustrative SVG per lab and experiment
 fonts/                  Inter and JetBrains Mono (woff2)
-GOAL-FOR-AI-AGENT.md    the design brief this is built against
+GOAL.md                 the design brief this is built against
 ```
 
 ## the experiment layer
@@ -70,6 +71,13 @@ js/lab/
       traversal.js
       theorems.js
       networks.js
+  algorithms-lab/         everything specific to the algorithms lab
+    sorting.js            pure step generators (bubble, selection, insertion)
+    sorting-properties.js the sorting property pack
+    array-editor.js       canvas bar view + eased tone overlay
+    preview-cycle.js      one box cycling through the algorithms
+    experiments/
+      sorting.js
 ```
 
 Engine files sit at the lab root, compositions under `experiments/`, and
@@ -79,9 +87,10 @@ files — one is the engine, the other the toolbox that mounts it — and why
 both kept.
 
 Nothing below `experiments/` knows what a page is. Swapping the property pack
-for a numerical-methods one would leave the panel working unchanged.
+for another subject leaves the panel working unchanged — the algorithms lab's
+sorting pack is the first non-graph example.
 
-## the four toolboxes
+## the toolboxes
 
 **graph builder** — place vertices, connect them, add weights, and read the
 live properties: order, size, density, components, cycles, degree sequence,
@@ -127,6 +136,12 @@ network: Edmonds-Karp augmenting paths, the residual graph, the min cut, the
 max-flow min-cut theorem, bipartite matching through flows, and min-cost flow.
 The flow processes take a start and end from the user, like the traversal routes.
 
+**sorting** — the algorithms lab's first toolbox. Run bubble, selection or
+insertion sort on an array and watch every comparison, swap and shift, with the
+running source line highlighted beside the live properties (comparisons, writes,
+inversions, sorted, locked-in-place). Input arrangements: random, nearly sorted,
+sorted, reversed and few unique; 8 to 24 elements.
+
 ## design notes
 
 - **One workbench, no reflow.** The graph fills the workbench and the panels are
@@ -150,5 +165,6 @@ Typefaces are Inter and JetBrains Mono, both under the SIL Open Font License
 
 ## status
 
-Two of the four laboratories have working toolboxes. Mechanics, numerical
-methods and algorithms are structured and documented but not yet built.
+Graph theory is complete (four toolboxes) and the algorithms lab has its first
+working toolbox (the sorting trace). Mechanics and numerical methods are
+structured and documented but not yet built.
