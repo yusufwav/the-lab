@@ -28,6 +28,7 @@ labs/                   one page per laboratory
   graph-theory.html       the graph theory laboratory
   graph-builder.html      toolbox 01 · draw and inspect
   traversal.html          toolbox 02 · search and replay
+  theorems.html           toolbox 03 · the theorems, verified
   mechanics.html          laboratory shell (experiment pending)
   numerical-methods.html  laboratory shell (experiment pending)
   algorithms.html         laboratory shell (experiment pending)
@@ -56,12 +57,14 @@ js/lab/
     graph.js                pure model, algorithms, preset catalogue
     graph-properties.js     the 23 graph properties, in 6 groups
     traversal.js            pure step generators for the 13 processes
+    theorems.js             pure step verifications for the 17 theorems
     graph-editor.js         canvas editor + eased overlay layer
     graph-preview.js        eye candy for the bench
     traversal-preview.js    the same, for search
     experiments/            the toolbox compositions
       graph-builder.js
       traversal.js
+      theorems.js
 ```
 
 Engine files sit at the lab root, compositions under `experiments/`, and
@@ -73,7 +76,7 @@ both kept.
 Nothing below `experiments/` knows what a page is. Swapping the property pack
 for a numerical-methods one would leave the panel working unchanged.
 
-## the two toolboxes
+## the three toolboxes
 
 **graph builder** — place vertices, connect them, add weights, and read the
 live properties: order, size, density, components, cycles, degree sequence,
@@ -94,6 +97,23 @@ scrubbed in either direction:
 Route processes take their ends from the user: click a start, click an end,
 and the properties panel shows the pair above the list. Colourings group the
 vertices by class; a bipartite conflict turns the whole graph red.
+
+**theorems** — seventeen theorems, each its own module, verified one step at a
+time. The hypothesis is checked piece by piece (degrees against a bound,
+non-adjacent pairs, face counts, parity), then the conclusion draws itself over
+the graph or a counterexample lights up in red:
+
+- **parity** — handshaking, the odd-degree corollary
+- **trees** — the tree theorems, Cayley's formula
+- **eulerian** — Euler's theorem
+- **hamiltonian** — Dirac, Ore, the edge-count threshold, graph closure
+- **planar** — Euler's formula, the size bound, the degree bound, Kuratowski
+- **flows** — max-flow min-cut (ford-fulkerson)
+- **colouring** — Brooks' theorem
+- **connectivity** — Menger's theorem, Kőnig's theorem
+
+Theorems that need two ends (max-flow min-cut, Menger) take a start and an end
+from the user, exactly like the traversal routes.
 
 ## design notes
 

@@ -14,12 +14,14 @@ js/lab/
     graph.js              pure model, algorithms, preset catalogue
     graph-properties.js   the 23 graph properties
     traversal.js          pure step generators for the 13 processes
+    theorems.js           pure step verifications for the 17 theorems
     graph-editor.js       canvas editor + eased overlay layer
     graph-preview.js      eye candy for the bench
     traversal-preview.js  the same, for search
     experiments/          the toolbox compositions
       graph-builder.js
       traversal.js
+      theorems.js
 ```
 
 A new laboratory gets its own `graph-theory-lab`-style folder with the same
@@ -38,11 +40,13 @@ moves into a lab folder, and nothing lab-specific moves into `shared/`.
 | `graph.js` | pure graph model and algorithms: vertices, edges, weights, edge direction, BFS/DFS helpers, components, cycles, Euler, Hamilton, colouring, diameter, a preset catalogue (small structural graphs, bigger ones, and directed networks) with `presets({ tags })` so each experiment picks its own slice. `preset(name, { weighted: true })` gives every undirected edge a stable 1–9 cost. | yes, but no DOM |
 | `graph-properties.js` | the graph property pack consumed by `registry.js`. | yes |
 | `traversal.js` | pure step generators for the MAPV101 graph processes: bfs, dfs, topological, dijkstra, critical path, levels/eccentricity, prim, kruskal, eulerian, hamiltonian, max flow, bipartite, chromatic. Each step is a full snapshot, so a run can be scrubbed either way. | yes, but no DOM |
+| `theorems.js` | pure step verifications for the MAPV101 theorems: handshaking, odd-degree corollary, tree theorems, Cayley, Euler, Dirac, Ore, edge-count threshold, graph closure, Euler's formula, the planar size and degree bounds, Kuratowski, max-flow min-cut, Brooks, Menger, Kőnig. Each theorem is its own module with `run(graph, start, end)`; the hypothesis is checked step by step, then the conclusion is drawn or a counterexample shown. | yes, but no DOM |
 | `graph-editor.js` | reusable canvas editor: select, add, connect, delete, drag, weights, undo, focus witnesses, grid snap, non-interactive mode, and a generic eased overlay layer. | yes, but no page |
 | `graph-preview.js` | non-interactive eye-candy: mounts the editor with input off and autoplays random graphs/focus on a loop. | yes, but no page |
 | `traversal-preview.js` | the same idea for search: autoplays real process runs through the shared overlay mapping. | yes, but no page |
 | `experiments/graph-builder.js` | the toolbox: a full-size graph canvas with floating tools/properties panels. | yes |
 | `experiments/traversal.js` | the traversal toolbox: pick a process, pick the route ends, then play, step or reset. | yes |
+| `experiments/theorems.js` | the theorems toolbox: pick a theorem, then play, step or reset through its verification; the right panel is the theorem readout (statement + live checks + verdict). | yes |
 
 There are deliberately two `traversal.js` files, in different layers:
 `graph-theory-lab/traversal.js` is the **engine** (pure functions, no DOM) and
@@ -54,9 +58,10 @@ Likewise `shark-bg.js` and `vendor/ascii-sharks.js` are not duplicates:
 `shark-bg.js` is the driver (worker lifecycle, themes, keep-out layout, the
 glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 
-The DOM entry points are `[data-experiment="graph-builder"]` and
-`[data-experiment="traversal"]`. Each toolbox renders the whole workbench inside
-that element, so the experiment pages contain no experiment markup.
+The DOM entry points are `[data-experiment="graph-builder"]`,
+`[data-experiment="traversal"]` and `[data-experiment="theorems"]`. Each toolbox
+renders the whole workbench inside that element, so the experiment pages contain
+no experiment markup.
 
 ## the overlay layer
 
@@ -94,14 +99,18 @@ ask for a slice instead of hard-coding their own list:
 
 ```js
 Lab.graph.presets({ tags: ['basic'] })   // the graph builder: structure
+Lab.graph.presets({ tags: ['theorem'] }) // the theorems toolbox: the full catalogue
 Lab.graph.presets()                      // the traversal toolbox: everything
 ```
 
-Tags are `basic`, `big` and `directed`. The builder takes the small structural
-graphs and leaves the large ones and the directed networks to traversal, which is
-often better served by a bigger canvas — a 4 × 4 grid, a fifteen-vertex binary
-tree, a ten-vertex flow network. Labels describe the graph rather than its
-intended difficulty, so a new experiment can pick whatever suits it.
+Tags are `basic`, `big`, `directed` and `theorem`. The builder takes the small
+structural graphs and leaves the large ones and the directed networks to
+traversal, which is often better served by a bigger canvas — a 4 × 4 grid, a
+fifteen-vertex binary tree, a ten-vertex flow network. The theorems toolbox takes
+the `theorem` slice: the whole catalogue, because every preset is either a
+confirmation or a counterexample of some theorem. Labels describe the graph
+rather than its intended difficulty, so a new experiment can pick whatever suits
+it.
 
 ## the traversal toolbox
 
@@ -165,6 +174,61 @@ weights entirely. Picking a weighted process turns the weights on for you.
 edges; the `dag` and `flow` presets provide them, and the others answer "needs
 directed edges" rather than guessing. A flow network uses the first vertex as
 the source and the last as the sink.
+
+## the theorems toolbox
+
+`labs/theorems.html` mounts `[data-experiment="theorems"]`. It reuses the same
+shell — panels, glass, shark background — and swaps the tools for the MAPV101
+theorems, grouped in the panel. Pick one, then play, step or scrub: the
+**hypothesis** is verified piece by piece (degrees tick against the bound,
+non-adjacent pairs get checked, faces get counted), and the **conclusion** then
+draws itself over the graph — or a counterexample lights up in red.
+
+| group | theorems |
+| --- | --- |
+| parity | handshaking, odd-degree corollary |
+| trees | tree theorems, Cayley's formula |
+| eulerian | Euler's theorem |
+| hamiltonian | Dirac, Ore, edge-count threshold, graph closure |
+| planar | Euler's formula, planar size bound, planar degree bound, Kuratowski |
+| flows | max-flow min-cut (Ford–Fulkerson) |
+| colouring | Brooks' theorem |
+| connectivity | Menger's theorem, Kőnig's theorem |
+
+- **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
+- **speed** — slow / normal / fast.
+- **view** — degrees (badges on the vertices).
+- **preset** — the `theorem` slice: the whole catalogue, since each graph is a
+  confirmation or a counterexample of something.
+- **the readout** (right panel) — the theorem's statement, the live checks with
+  pass / fail / pending dots, and a verdict on the last step.
+
+Theorems that need two ends (max-flow min-cut, Menger) take a **start** and an
+**end** from the user, exactly like the traversal routes: click a vertex for each,
+coloured apart while choosing, shown in the route bar above the readout.
+
+### adding a theorem
+
+Append a module to `theorems.js` and register it in `THEOREMS`:
+
+```js
+function myTheorem(g) {
+  return [
+    S('init', { title: 'My theorem', note: '…', nodes: allNodes(g, 'visited', deg(g)), dim: true,
+      checks: [{ label: 'hypothesis', status: 'pending', detail: '…' }] }),
+    S('done', { title: 'conclusion', note: '…', nodes: …, dim: true, verdict: 'pass',
+      checks: [{ label: 'hypothesis', status: 'pass', detail: 'holds' }] }),
+  ];
+}
+THEOREMS.myTheorem = { id: 'myTheorem', label: 'my theorem', short: 'my theorem',
+  group: 'parity', statement: '…', hint: '…', run: myTheorem };
+```
+
+A step's `nodes` / `edges` are the editor's overlay vocabulary (`current`,
+`frontier`, `visited`, `warn`, `conflict`, `target`, `class`, `tree`, `candidate`,
+`path`, `skip`), so the picture and the mathematics can never drift apart. The
+toolbox, the readout and the keyboard shortcuts pick the new theorem up with no
+other change.
 
 ## experiment page background
 
