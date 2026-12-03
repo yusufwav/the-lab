@@ -293,6 +293,9 @@ produced the current state is highlighted in the panel.
 - **algorithm** — bubble, selection, insertion (`1`–`3`).
 - **input** — random, nearly sorted, sorted, reversed, few unique; regenerate
   (`s`) for a fresh array of the current arrangement.
+- **drag** — grab any bar and drop it elsewhere to reorder the array by hand; the
+  run restarts from the top. The dragged bar follows the pointer, its neighbours
+  slide aside, and everything eases into place on drop.
 - **size** — 8 to 24 elements.
 - **playback** — play/pause (`space`), step (`→`), reset (`r`); `←` steps back.
 - **speed** — slow / normal / fast. The per-step delay scales with the

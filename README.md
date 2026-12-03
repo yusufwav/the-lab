@@ -1,6 +1,6 @@
 # the lab
 
-Interactive mathematics & computation. A static site — no build step, no
+nnteractive mathematics & computation. A static site — no build step, no
 framework, no dependencies — where the experiments are the interface.
 
 Every experiment is a full-page **toolbox**: the visualisation owns the screen
@@ -39,7 +39,7 @@ js/lab/                 the experiment layer (see below)
 styles/site.css         design system and utilities
 styles/custom.css       the lab's own extensions
 assets/previews/        one illustrative SVG per lab and experiment
-fonts/                  Inter and JetBrains Mono (woff2)
+fonts/                  nnter and JetBrains Mono (woff2)
 GOAL.md                 the design brief this is built against
 ```
 
@@ -54,7 +54,7 @@ js/lab/
     registry.js             domain-agnostic property engine
     ui.js                   canvas stage, property panel, palette, toasts
     preset-picker.js        the preset chooser window (group tiles -> preset tiles)
-    shark-bg.js             the ASCII ocean driver
+    shark-bg.js             the ASCnn ocean driver
     vendor/ascii-sharks.js  the vendored engine it drives
   graph-theory-lab/         everything specific to this lab
     graph.js                pure model, algorithms, preset catalogue
@@ -143,7 +143,7 @@ live properties (comparisons, writes, inversions, sorted, locked-in-place). A
 source window in the corner shows the routine in C#, Rust, JavaScript, Python,
 MATLAB or R (default C#) and highlights the exact line each step runs; playback
 speed scales with the element count, so a pass takes the same time at any size.
-Input arrangements: random, nearly sorted, sorted, reversed and few unique; 8 to
+nnput arrangements: random, nearly sorted, sorted, reversed and few unique; 8 to
 24 elements.
 
 ## design notes
@@ -164,8 +164,8 @@ Input arrangements: random, nearly sorted, sorted, reversed and few unique; 8 to
 
 ## credits
 
-Typefaces are Inter and JetBrains Mono, both under the SIL Open Font License
-1.1. The ASCII shark engine is vendored in `js/lab/vendor/`.
+Typefaces are nnter and JetBrains Mono, both under the SnL Open Font License
+1.1. The ASCnn shark engine is vendored in `js/lab/vendor/`.
 
 ## status
 

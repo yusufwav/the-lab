@@ -117,7 +117,7 @@
         /* ---- centre: array ---- */
         '<div class="exp-center">' +
           '<div class="exp-stage">' +
-            '<canvas data-canvas tabindex="0" aria-label="sorting canvas. 1 to 3 pick an algorithm, space plays, right arrow steps, r resets, s regenerates the array."></canvas>' +
+            '<canvas data-canvas tabindex="0" aria-label="sorting canvas. 1 to 3 pick an algorithm, space plays, right arrow steps, r resets, s regenerates. drag a bar to reorder the array."></canvas>' +
             '<div class="exp-hud">' +
               '<span data-hud-mode>bubble</span>' +
               '<span data-hud-hint>press play to sort</span>' +
@@ -200,7 +200,8 @@
 
     var editor = Lab.arrayEditor.mount(canvas, {
       values: baseArray,
-      interactive: false,
+      interactive: true,
+      onReorder: onReorder,
     });
 
     /* ---------------- panels collapse ---------------- */
@@ -275,7 +276,7 @@
       if (focusBars) {
         hudHint.textContent = 'property focus · click it again to release';
       } else if (!step || index <= 0) {
-        hudHint.textContent = def.hint;
+        hudHint.textContent = def.hint + ' · drag bars to reorder';
       } else if (step.done) {
         hudHint.textContent = 'sorted · ' + step.comparisons + ' comparisons, ' + step.writes + ' writes';
       } else {
@@ -341,6 +342,17 @@
       panel.update(lastResults, focused);
       if (focusBars) applyFocus(focused); else apply();
       renderCode();
+    }
+
+    /* a drag dropped the bars in a new order: adopt it as the new input and
+       restart the run from the top */
+    function onReorder(values) {
+      baseArray = values.slice();
+      focusBars = null;
+      panel.focus(null);
+      setHudFocus('');
+      stop();
+      rebuild(false);
     }
 
     /* regenerate the base array for the current kind + size */
