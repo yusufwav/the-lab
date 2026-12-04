@@ -239,9 +239,9 @@
       hudMode.textContent = OPS[op].short;
       var st = currentStep();
       if (focusTones) hudHint.textContent = 'property focus · click it again to release';
-      else if (!st || stepIndex <= 0) hudHint.textContent = OPS[op].hint;
+      else if (!st || (stepIndex <= 0 && op === 'sort')) hudHint.textContent = OPS[op].hint;
       else if (st.done) hudHint.textContent = st.note;
-      else hudHint.textContent = st.note + ' · ' + stepIndex + '/' + (steps.length - 1);
+      else hudHint.textContent = st.note + (stepIndex > 0 ? ' · ' + stepIndex + '/' + (steps.length - 1) : '');
       statStep.textContent = Math.max(0, stepIndex);
       playBtn.setAttribute('aria-pressed', String(playing));
       playBtn.querySelector('.exp-tool-label').textContent = playing ? 'pause' : 'play';

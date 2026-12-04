@@ -322,8 +322,8 @@
     var pair = pairIndices(a, param);
     var key = param.key || 'score';
     var dir = param.dir || 'asc';
-    if (pair[0] < 0 || pair[1] < 0 || pair[0] === pair[1]) {
-      return [baseStep(a, { key: key, dir: dir, note: 'pick two different objects' })];
+    if (pair[0] < 0 || pair[1] < 0) {
+      return [baseStep(a, { key: key, dir: dir, note: 'pick two objects to compare' })];
     }
     var x = a[pair[0]], y = a[pair[1]];
     var v = compare(x, y, key, dir);

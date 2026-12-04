@@ -36,12 +36,17 @@ js/lab/
     data-structures.js    pure step generators (list, stack, queue, index)
     data-structures-code.js the data-structure source listings, per language
     data-structures-properties.js the data-structure property pack
+    comparators.js        pure step generators (sort, compare, equals)
+    comparators-code.js   the comparator source listings, per operation/key
+    comparators-properties.js the comparator property pack
     array-editor.js       canvas bar view + eased tone overlay
+    card-editor.js        identity-keyed record cards + eased reorder
     preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
       searching.js
       data-structures.js
+      objects.js
 ```
 
 A new laboratory gets its own `graph-theory-lab`-style folder with the same
@@ -55,6 +60,8 @@ moves into a lab folder, and nothing lab-specific moves into `shared/`.
 | --- | --- | --- |
 | `shared/registry.js` | domain-agnostic property engine. Add, remove, evaluate and subscribe to property definitions. | no |
 | `shared/ui.js` | canvas stage, live property panel, theme-aware palette helpers, class-colour palette, toast bridge. | no |
+| `algorithms-lab/card-editor.js` | reusable record-card canvas: identity-keyed cards that glide between slots, compare/equals badges, tone fills, click-to-pick. | no |
+| `algorithms-lab/tower-editor.js` | reusable stacked-rectangle canvas: one or two towers, slide-out of a found value, small square cells. | no |
 | `shared/shark-bg.js` | fixed full-viewport ASCII shark ocean (theme-aware, worker/OffscreenCanvas when available) for experiment pages; drives the vendored engine. | no |
 | `shared/vendor/ascii-sharks.js` | vendored AsciiSharks simulation engine used by `shark-bg.js`. Third-party, so it lives in `vendor/`. | no |
 | `graph.js` | pure graph model and algorithms: vertices, edges, weights, edge direction, BFS/DFS helpers, components, cycles, Euler, Hamilton, colouring, diameter, a preset catalogue (small structural graphs, bigger ones, and directed networks) with `presets({ tags })` so each experiment picks its own slice. `preset(name, { weighted: true })` gives every undirected edge a stable 1–9 cost. | yes, but no DOM |
@@ -83,8 +90,9 @@ glass layer) and `ascii-sharks.js` is the third-party simulation it runs.
 The DOM entry points are `[data-experiment="graph-builder"]`,
 `[data-experiment="traversal"]`, `[data-experiment="theorems"]`,
 `[data-experiment="sorting"]`,
-`[data-experiment="searching"]` and
-`[data-experiment="data-structures"]`. Each toolbox
+`[data-experiment="searching"]`,
+`[data-experiment="data-structures"]` and
+`[data-experiment="objects"]`. Each toolbox
 renders the whole workbench inside that element, so the experiment pages contain
 no experiment markup.
 
@@ -380,6 +388,36 @@ highlighted.
 Engine `algorithms-lab/data-structures.js` (pure `run(array, param, index) ->
 step[]`), `data-structures-code.js`, `data-structures-properties.js`, and the
 reusable `tower-editor.js` (small rounded squares, one or two towers, slide-out).
+
+## the objects toolbox
+
+`labs/objects.html` mounts `[data-experiment="objects"]`. Nine records
+(`{ id, name, score }`, including duplicate names and scores) are drawn as
+identity-keyed cards. An operation is chosen with 1/2/3:
+
+| operation | controls | what it shows |
+| --- | --- | --- |
+| sort | bubble / selection, key name·score·id, direction asc·desc | full sort trace; bubble is stable, selection is not |
+| compare | key + direction, pair A/B | one `CompareTo` call and its -1 / 0 / +1 verdict |
+| equals | pair A/B | value `Equals` vs reference identity on the same objects |
+
+- **cards** — click a card to set A, then B; clicking the same card twice tests
+  identity. Cards glide between slots with the shared eased motion, and the
+  compared pair floats a verdict badge above them.
+- **sort** — the stage shows the array being reordered; comparisons, sortedness
+  and stability update in the properties panel while the source line tracks the
+  step.
+- **keys / direction** (`k`, `d`) — cycle the key or flip ascending/descending;
+  direction simply negates the comparison.
+- **randomize** (`s`) — reshuffles the records and rebuilds the run.
+- **playback / speed** — the shared conventions: space play/pause, shift+space
+  step, arrows step/back, r reset.
+- **source** — C#, Rust, JavaScript, Python, MATLAB or R (default C#), one
+  listing per operation/key/algorithm; each step highlights its own line id.
+
+Engine `algorithms-lab/comparators.js` (pure `run()` per operation, `view()`),
+`comparators-code.js`, `comparators-properties.js`, and the reusable
+`card-editor.js`.
 
 ## experiment page background
 

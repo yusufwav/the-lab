@@ -33,9 +33,10 @@ labs/                   one page per laboratory
   sorting.html            toolbox 05 · sorting trace
   searching.html          toolbox 06 · searching
   data-structures.html    toolbox 07 · data structures
+  objects.html            toolbox 08 · objects & comparators
   mechanics.html          laboratory shell (experiment pending)
   numerical-methods.html  laboratory shell (experiment pending)
-  algorithms.html         the algorithms laboratory (sorting live)
+  algorithms.html         the algorithms laboratory (algorithms lab live)
 js/site.js              site chrome: theme, command menu, intro, scramble
 js/lab/                 the experiment layer (see below)
 styles/site.css         design system and utilities
@@ -83,13 +84,18 @@ js/lab/
     data-structures.js    pure step generators (list, stack, queue, index)
     data-structures-code.js the data-structure source listings, per language
     data-structures-properties.js the data-structure property pack
+    comparators.js        pure step generators (sort, compare, equals)
+    comparators-code.js   the comparator source listings, per operation/key
+    comparators-properties.js the comparator property pack
     array-editor.js       canvas bar view + eased tone overlay
     tower-editor.js       stacked-rectangle towers (1-2 columns) + slide-out
+    card-editor.js        identity-keyed record cards + eased reorder
     preview-cycle.js      one box cycling through sorting and searching
     experiments/
       sorting.js
       searching.js
       data-structures.js
+      objects.js
 ```
 
 Engine files sit at the lab root, compositions under `experiments/`, and
@@ -161,6 +167,16 @@ find min / find max read the ends of the index; sort sorts the index list and
 leaves the object list untouched. Randomize scrambles both towers. Only the
 relevant function is shown, in source windows at the bottom-left and bottom-right.
 
+**objects & comparators** - an array of records, each carrying a name, a
+score and an id, drawn as cards. Sort with bubble (stable) or selection (not
+stable) by name, score or id, in either direction; the cards glide to their new
+slots rather than jumping. Or compare any two objects with `CompareTo` and watch
+the verdict (-1 / 0 / +1) float over the pair, then test `Equals` against
+reference identity on the same records. The property pack reports comparisons,
+sortedness, stability, the verdict, value equality and identity; the source
+window highlights the exact line in C#, Rust, JavaScript, Python, MATLAB or R.
+Click a card to choose A, then B (the same card twice tests identity).
+
 **sorting** — the algorithms lab's first toolbox. Run bubble, selection, insertion, merge, quick or
 heap sort on an array and watch every comparison, swap and shift, with the
 live properties (comparisons, writes, inversions, sorted, locked-in-place). A
@@ -193,6 +209,6 @@ Typefaces are nnter and JetBrains Mono, both under the SnL Open Font License
 
 ## status
 
-Graph theory is complete (four toolboxes) and the algorithms lab has three working
-toolboxes (sorting, searching and data structures). Mechanics and numerical methods are
+Graph theory is complete (four toolboxes) and the algorithms lab has four working
+toolboxes (sorting, searching, data structures and objects). Mechanics and numerical methods are
 structured and documented but not yet built.

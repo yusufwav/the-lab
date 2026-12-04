@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none" role="img" aria-label="Illustration of an array of record cards being compared with CompareTo">
+  <g stroke="#a3a3a3" stroke-opacity=".12">
+    <path d="M0 30h320M0 60h320M0 90h320M0 120h320M0 150h320"/>
+    <path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180"/>
+  </g>
+
+  <!-- four record cards -->
+  <g font-family="ui-monospace, monospace">
+    <g stroke="#a3a3a3" stroke-opacity=".5">
+      <rect x="35" y="66" width="52" height="64" rx="3"/>
+      <rect x="233" y="66" width="52" height="64" rx="3"/>
+    </g>
+    <g stroke="#a3a3a3" stroke-opacity=".75">
+      <rect x="101" y="66" width="52" height="64" rx="3"/>
+      <rect x="167" y="66" width="52" height="64" rx="3"/>
+    </g>
+    <g fill="#a3a3a3" font-size="7">
+      <text x="41" y="81">Ada</text><text x="41" y="104">88</text><text x="41" y="119">#1</text>
+      <text x="239" y="81">Ada</text><text x="239" y="104">88</text><text x="239" y="119">#9</text>
+    </g>
+    <g fill="#d4d4d4" font-size="7">
+      <text x="107" y="81">Gauss</text><text x="107" y="104">91</text><text x="107" y="119">#7</text>
+      <text x="173" y="81">Hopper</text><text x="173" y="104">74</text><text x="173" y="119">#8</text>
+    </g>
+    <g stroke="#a3a3a3" stroke-opacity=".25">
+      <path d="M40 89h42M106 89h42M172 89h42M238 89h42"/>
+    </g>
+  </g>
+
+  <!-- CompareTo verdict over the highlighted pair -->
+  <g stroke="#d4d4d4" stroke-width="1.2" stroke-linecap="round">
+    <path d="M127 58v-8M193 58v-8M127 50h66"/>
+    <path d="m134 46-7 4 7 4"/>
+  </g>
+  <g fill="#d4d4d4" font-family="ui-monospace, monospace" font-size="8">
+    <text x="160" y="41" text-anchor="middle">-1</text>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".8" font-family="ui-monospace, monospace" font-size="6">
+    <text x="160" y="28" text-anchor="middle">CompareTo( a, b )</text>
+  </g>
+
+  <!-- value equality under the duplicated records -->
+  <g stroke="#a3a3a3" stroke-opacity=".45" stroke-dasharray="2 3">
+    <path d="M61 142c40 12 158 12 198 0"/>
+  </g>
+  <g fill="#a3a3a3" fill-opacity=".8" font-family="ui-monospace, monospace" font-size="6">
+    <text x="160" y="160" text-anchor="middle">equals true · same ref false</text>
+  </g>
+</svg>
