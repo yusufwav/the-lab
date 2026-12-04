@@ -42,6 +42,7 @@
       probe: null, probeTone: null,
       arrayPos: null, arrayTone: null,
       shiftIdx: null, placeIdx: null,
+      swapIdx: null, compareIdx: null,
       shiftArr: null, placeArr: null, removedArr: null,
       slideOut: null,
       lo: null, hi: null,
@@ -185,20 +186,38 @@
   function findMin(input, param) { return extreme(input, param, false); }
   function findMax(input, param) { return extreme(input, param, true); }
 
-  /* ---------------- sort: rewrite the array in index order ---------------- */
+  /* ---------------- sort: sort the index list (the object list is untouched) ---------------- */
 
-  function sort(input) {
-    var a = input.slice();
-    var idx = argsort(a);
+  function sort(input, param, startIdx) {
+    var a = input.slice();               /* the object list is NEVER reordered */
     var n = a.length;
-    var sortedVals = idx.map(function (i) { return a[i]; });
-    var steps = [baseStep(a, idx, { note: 'start · sort by the index' })];
-    steps.push(baseStep(a, idx, { line: 'read', note: 'read the index order ' + idx.join(' ') }));
-    for (var i = 0; i < n; i++) {
-      a[i] = sortedVals[i];
-      steps.push(baseStep(a, idx, { line: 'place', placeArr: i, arrayTone: 'swap', note: 'a[' + i + '] = ' + a[i] }));
+    /* start from the current index list, which may already be scrambled */
+    var idx = [];
+    if (startIdx && startIdx.length === n) idx = startIdx.slice();
+    else for (var i = 0; i < n; i++) idx.push(i);
+    var comparisons = 0;
+    var steps = [baseStep(a, idx, { note: 'start · sort the index list' })];
+
+    for (var i2 = 0; i2 < n - 1; i2++) {
+      var min = i2;
+      steps.push(baseStep(a, idx, { line: 'read', probe: min, probeTone: 'probe', comparisons: comparisons, note: 'assume index ' + min + ' is the smallest' }));
+      for (var j = i2 + 1; j < n; j++) {
+        comparisons++;
+        steps.push(baseStep(a, idx, {
+          line: 'compare', probe: j, probeTone: 'probe', compareIdx: [j, min],
+          comparisons: comparisons, note: 'compare a[' + idx[j] + '] and a[' + idx[min] + ']',
+        }));
+        if (a[idx[j]] < a[idx[min]]) min = j;
+      }
+      if (min !== i2) {
+        var tmp = idx[i2]; idx[i2] = idx[min]; idx[min] = tmp;
+        steps.push(baseStep(a, idx, {
+          line: 'swap', swapIdx: { from: i2, to: min }, comparisons: comparisons,
+          note: 'swap index ' + i2 + ' and ' + min,
+        }));
+      }
     }
-    steps.push(baseStep(a, argsort(a), { line: 'done', done: true, note: 'sorted' }));
+    steps.push(baseStep(a, idx, { line: 'done', comparisons: comparisons, sortedPrefix: n, done: true, note: 'index sorted · object list untouched' }));
     return steps;
   }
 
@@ -210,7 +229,7 @@
     find: { id: 'find', label: 'find', short: 'find', group: 'index', hint: 'binary search the index list, then slide the value out of both towers', run: find },
     findMin: { id: 'findMin', label: 'find min', short: 'min', group: 'index', hint: 'the smallest value is the first index entry', run: findMin },
     findMax: { id: 'findMax', label: 'find max', short: 'max', group: 'index', hint: 'the largest value is the last index entry', run: findMax },
-    sort: { id: 'sort', label: 'sort', short: 'sort', group: 'index', hint: 'rewrite the array in the index order', run: sort },
+    sort: { id: 'sort', label: 'sort', short: 'sort', group: 'index', hint: 'sort the index list (the object list is never reordered)', run: sort },
   };
 
   var ORDER = ['add', 'remove', 'find', 'findMin', 'findMax', 'sort'];
@@ -230,6 +249,8 @@
     if (step.arrayPos != null && step.arrayTone) A[step.arrayPos] = { tone: step.arrayTone };
     if (step.shiftIdx) I[step.shiftIdx.to] = { tone: 'swap' };
     if (step.placeIdx != null) I[step.placeIdx] = { tone: 'found' };
+    if (step.swapIdx) { I[step.swapIdx.to] = { tone: 'swap' }; I[step.swapIdx.from] = { tone: 'swap' }; }
+    if (step.compareIdx) I[step.compareIdx[1]] = { tone: 'compare' };
     if (step.probe != null && step.probeTone) I[step.probe] = { tone: step.probeTone };
     (step.slideOut || []).forEach(function (s) {
       if (s.col === 0) SA[s.pos] = { dir: s.dir }; else SI[s.pos] = { dir: s.dir };

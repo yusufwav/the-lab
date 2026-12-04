@@ -33,7 +33,7 @@
       evaluate: function (s) { return { status: S.INFO, value: s.step ? s.step.comparisons : 0, detail: 'so far' }; },
     },
     {
-      id: 'sorted', label: 'array sorted', group: 'state', hint: 'is the array list in order?',
+      id: 'sorted', label: 'object sorted', group: 'state', hint: 'is the object list in order?  it is kept in insertion order and never sorted',
       evaluate: function (s) {
         var a = s.array || [];
         if (!a.length) return { status: S.NA, value: '—' };

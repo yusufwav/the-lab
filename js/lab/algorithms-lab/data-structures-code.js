@@ -102,12 +102,12 @@
       r: [[L(null, 'findMax <- function(idx) {'), L('read', '  p <- idx[length(idx)]'), L('found', '  p'), L(null, '}')]],
     },
     sort: {
-      csharp: [[L(null, 'void Sort(int[] a, int[] idx) {'), L('read', '  var sorted = idx.Select(i => a[i]).ToArray();'), L('place', '  for (int k = 0; k < a.Length; k++) a[k] = sorted[k];'), L('done', '}')]],
-      rust: [[L(null, 'fn sort(a: &mut [i32], idx: &[usize]) {'), L('read', '  let sorted: Vec<i32> = idx.iter().map(|&i| a[i]).collect();'), L('place', '  for k in 0..a.len() { a[k] = sorted[k]; }'), L('done', '}')]],
-      js: [[L(null, 'function sort(a, idx) {'), L('read', '  const sorted = idx.map(i => a[i]);'), L('place', '  for (let k = 0; k < a.length; k++) a[k] = sorted[k];'), L('done', '}')]],
-      python: [[L(null, 'def sort(a, idx):'), L('read', '  sorted = [a[i] for i in idx]'), L('place', '  a[:] = sorted'), L('done', '  # sorted')]],
-      matlab: [[L(null, 'function a = sort(a, idx)'), L('read', '  sorted = a(idx);'), L('place', '  a = sorted;'), L('done', 'end')]],
-      r: [[L(null, 'sortList <- function(a, idx) {'), L('read', '  sorted <- a[idx]'), L('place', '  sorted'), L('done', '}')]],
+      csharp: [[L(null, 'void SortIndex(int[] a, int[] idx) {'), L('read', '  for (int i = 0; i < idx.Length-1; i++) {'), L(null, '    int min = i;'), L('compare', '    for (int j = i+1; j < idx.Length; j++) if (a[idx[j]] < a[idx[min]]) min = j;'), L('swap', '    (idx[i], idx[min]) = (idx[min], idx[i]);'), L('done', '  }'), L(null, '}')]],
+      rust: [[L(null, 'fn sort_index(a: &[i32], idx: &mut [usize]) {'), L('read', '  for i in 0..idx.len()-1 {'), L(null, '    let mut min = i;'), L('compare', '    for j in i+1..idx.len() { if a[idx[j]] < a[idx[min]] { min = j; } }'), L('swap', '    idx.swap(i, min);'), L('done', '  }'), L(null, '}')]],
+      js: [[L(null, 'function sortIndex(a, idx) {'), L('read', '  for (let i = 0; i < idx.length-1; i++) {'), L(null, '    let min = i;'), L('compare', '    for (let j = i+1; j < idx.length; j++) if (a[idx[j]] < a[idx[min]]) min = j;'), L('swap', '    [idx[i], idx[min]] = [idx[min], idx[i]];'), L('done', '  }'), L(null, '}')]],
+      python: [[L(null, 'def sort_index(a, idx):'), L('read', '  for i in range(len(idx)-1):'), L(null, '    min = i'), L('compare', '    for j in range(i+1, len(idx)):'), L(null, '      if a[idx[j]] < a[idx[min]]: min = j'), L('swap', '    idx[i], idx[min] = idx[min], idx[i]'), L('done', '  # sorted')]],
+      matlab: [[L(null, 'function idx = sortIndex(a, idx)'), L('read', '  for i = 1:numel(idx)-1'), L(null, '    min = i;'), L('compare', '    for j = i+1:numel(idx), if a(idx(j)) < a(idx(min)), min = j; end, end'), L('swap', '    idx([i, min]) = idx([min, i]);'), L('done', '  end'), L(null, 'end')]],
+      r: [[L(null, 'sortIndex <- function(a, idx) {'), L('read', '  for (i in 1:(length(idx)-1)) {'), L(null, '    min <- i'), L('compare', '    for (j in (i+1):length(idx)) if (a[idx[j]] < a[idx[min]]) min <- j'), L('swap', '    idx[c(i, min)] <- idx[c(min, i)]'), L('done', '  }'), L(null, '}')]],
     },
   };
 

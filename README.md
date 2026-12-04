@@ -154,10 +154,11 @@ the target. The probed index lights up, the range left is reported, and the
 source line is highlighted in the same six-language window.
 
 **data structures** - a list kept two ways, drawn as two towers side
-by side: the array list (insertion order) and the sorted index list. Add pushes
-to the array then inserts into the index; remove unlinks from both; find binary
-searches the index then slides the value out of BOTH towers; find min / find max
-read the ends of the index; sort rewrites the array in index order. Only the
+by side: the object list (insertion order, never sorted) and the index list.
+Add pushes to the object list then inserts into the index; remove unlinks from
+both; find binary searches the index then slides the value out of BOTH towers;
+find min / find max read the ends of the index; sort sorts the index list and
+leaves the object list untouched. Randomize scrambles both towers. Only the
 relevant function is shown, in source windows at the bottom-left and bottom-right.
 
 **sorting** — the algorithms lab's first toolbox. Run bubble, selection, insertion, merge, quick or

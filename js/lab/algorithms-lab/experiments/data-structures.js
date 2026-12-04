@@ -8,7 +8,8 @@
  *   list  : add (push to the array, then insert into the sorted index),
  *           remove (unlink from both towers)
  *   index : find (binary search the index, then slide the value out of BOTH
- *           towers), find min, find max, sort (rewrite the array in index order)
+ *           towers), find min, find max, sort (sort the index list — the
+ *           object list is never reordered)
  *
  * A returned element slides horizontally out of its tower and is highlighted.
  * The source window(s) sit at the bottom corners — one on the left, one on the
@@ -43,6 +44,23 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function esc(v) { return Lab.ui.escapeHtml(v); }
 
+  /* a random permutation of 0..n-1; never the already-sorted one, so the index
+     tower really does start scrambled */
+  function shuffleIndex(n, values) {
+    var idx = [];
+    for (var i = 0; i < n; i++) idx.push(i);
+    for (var j = n - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
+    if (values && n > 1) {
+      var ordered = true;
+      for (var q = 1; q < n; q++) if (values[idx[q - 1]] > values[idx[q]]) { ordered = false; break; }
+      if (ordered) { var t2 = idx[0]; idx[0] = idx[1]; idx[1] = t2; }
+    }
+    return idx;
+  }
+
   function opButtons() {
     return GROUPS.map(function (g) {
       var rows = ORDER.filter(function (id) { return OPS[id].group === g.id; });
@@ -74,7 +92,7 @@
               '<button type="button" class="exp-tool exp-tool-wide" data-action="play" aria-pressed="false"><span class="exp-tool-label">play</span><kbd>␣</kbd></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-action="step"><span class="exp-tool-label">step</span><kbd>⇧␣</kbd></button>' +
               '<button type="button" class="exp-tool exp-tool-wide" data-action="reset"><span class="exp-tool-label">reset</span><kbd>r</kbd></button>' +
-              '<button type="button" class="exp-tool exp-tool-wide" data-action="shuffle"><span class="exp-tool-label">new list</span><kbd>s</kbd></button>' +
+              '<button type="button" class="exp-tool exp-tool-wide" data-action="shuffle"><span class="exp-tool-label">randomize</span><kbd>s</kbd></button>' +
             '</div>' +
             '<p class="exp-group-label">speed</p><select class="exp-select-full" data-speed aria-label="playback speed">' + speedOptions + '</select>' +
             '<p class="exp-group-label">source</p><select class="exp-select-full" data-lang aria-label="source language">' + langOptions + '</select>' +
@@ -82,7 +100,7 @@
           '</div>' +
         '</aside>' +
         '<div class="exp-center"><div class="exp-stage">' +
-          '<canvas data-canvas tabindex="0" aria-label="data structure canvas. 1 to 6 pick an operation, space plays, shift+space steps, r resets, s makes a new list. drag a value in the array tower to reorder."></canvas>' +
+          '<canvas data-canvas tabindex="0" aria-label="data structure canvas. 1 to 6 pick an operation, space plays, shift+space steps, r resets, s randomizes both lists. drag a value in the array tower to reorder."></canvas>' +
           '<div class="exp-hud"><span data-hud-mode>add</span><span data-hud-hint>press play</span><span data-hud-focus hidden></span></div>' +
           '<button type="button" class="exp-rail exp-rail-left" data-expand="left" aria-label="show controls">controls ›</button>' +
           '<button type="button" class="exp-rail exp-rail-right" data-expand="right" aria-label="show properties">‹ properties</button>' +
@@ -126,6 +144,7 @@
 
     var op = 'add';
     var baseArray = Lab.sorting.makeArray('random', 8);
+    var baseIndex = shuffleIndex(baseArray.length, baseArray);   /* the index list, possibly scrambled */
     var value = Math.max.apply(null, baseArray) + 1;
     var index = 0;
     var lang = 'csharp';
@@ -157,7 +176,7 @@
     function needsIndexParam() { return op === 'remove'; }
     function subject() {
       var st = currentStep();
-      return { array: st ? st.array : baseArray, indexList: st ? st.indexList : DS.argsort(baseArray), param: { value: value, index: index }, op: op, n: baseArray.length, step: st, index: stepIndex, steps: steps.length, done: !!(st && st.done) };
+      return { array: st ? st.array : baseArray, indexList: st ? st.indexList : baseIndex, param: { value: value, index: index }, op: op, n: baseArray.length, step: st, index: stepIndex, steps: steps.length, done: !!(st && st.done) };
     }
     function setHudFocus(t) { hudFocus.hidden = !t; hudFocus.textContent = t || ''; }
 
@@ -211,7 +230,7 @@
       var st = currentStep();
       var ov = DS.overlays(st);
       var arr = st ? st.array : baseArray;
-      var idxVals = (st ? st.indexList : DS.argsort(baseArray)).map(function (i) { return arr[i]; });
+      var idxVals = (st ? st.indexList : baseIndex).map(function (i) { return arr[i]; });
       if (focusBars) {
         editor.setTowers([{ values: arr, label: 'object list' }, { values: idxVals, label: 'index list' }]);
         editor.setTones(0, focusBars.array || {});
@@ -232,7 +251,7 @@
 
     function rebuild(keep) {
       stop();
-      steps = OPS[op].run(baseArray, { value: value, index: index });
+      steps = OPS[op].run(baseArray, { value: value, index: index }, baseIndex);
       stepIndex = keep ? Math.max(0, Math.min(stepIndex, steps.length - 1)) : 0;
       if (!steps.length) stepIndex = 0;
       indexRow.hidden = !needsIndexParam();
@@ -243,17 +262,36 @@
       renderCode();
     }
 
-    function commit() { var st = currentStep(); if (st && st.done && st.array) { baseArray = st.array.slice(); } }
+    function commit() {
+      var st = currentStep();
+      if (!st || !st.done || !st.array) return;
+      baseArray = st.array.slice();
+      /* add / remove change the object list, so rebuild a matching sorted index;
+         sort leaves the index scrambled so the run can replay from the start */
+      if (op === 'add' || op === 'remove') baseIndex = DS.argsort(baseArray);
+    }
 
     function newList() {
+      stop();
       baseArray = Lab.sorting.makeArray('random', 8);
+      baseIndex = shuffleIndex(baseArray.length, baseArray);   /* scramble both towers */
       value = Math.max.apply(null, baseArray) + 1;
       index = 0;
       focusBars = null; panel.focus(null); setHudFocus('');
+      /* show the scrambled index list, ready to be sorted */
+      if (op !== 'sort') {
+        op = 'sort';
+        root.querySelectorAll('[data-op]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-op') === op)); });
+      }
       rebuild(false);
       editor.flash();
     }
-    function onReorder(values) { baseArray = values.slice(); focusBars = null; panel.focus(null); setHudFocus(''); stop(); rebuild(false); }
+    function onReorder(values) {
+      baseArray = values.slice();
+      baseIndex = DS.argsort(baseArray);   /* keep the index valid for the new order */
+      focusBars = null; panel.focus(null); setHudFocus('');
+      stop(); rebuild(false);
+    }
 
     /* playback */
     function play() { if (!steps.length) return; clearFocus(); if (stepIndex >= steps.length - 1) stepIndex = 0; playing = true; apply(); schedule(); }
